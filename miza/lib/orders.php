@@ -222,6 +222,7 @@ function create_order(int $rid, array $d, string $source, bool $staff = false): 
         if ($fresh >= MAX_NEW_FROM_PHONE) throw new BookingError('orders_busy', 'Kuhinja ima zdaj preveč neobravnavanih naročil.');
     }
     $desired = parse_pickup_wish($d['pickup_time'] ?? null);
+    lang_schema();
     $pdo = db();
     $pdo->beginTransaction();
     try {
@@ -238,7 +239,7 @@ function create_order(int $rid, array $d, string $source, bool $staff = false): 
         }
         $id = insert('orders', [
             'restaurant_id' => $rid, 'code' => random_code(4), 'name' => $name,
-            'phone' => $phone !== '' ? $phone : null,
+            'phone' => $phone !== '' ? $phone : null, 'lang' => clean_lang($d['lang'] ?? null),
             'pickup_at' => $pickupAt, 'status' => 'new', 'total_cents' => $quote['total_cents'],
             'notes' => $notes !== '' ? $notes : null, 'source' => $source, 'created_at' => now_str(), 'updated_at' => now_str(),
         ]);
@@ -249,6 +250,6 @@ function create_order(int $rid, array $d, string $source, bool $staff = false): 
         throw $e;
     }
     $o = order_out(row('SELECT * FROM orders WHERE id = ?', [$id]));
-    if ($o['phone']) queue_sms($rid, $o['phone'], sprintf('Naročilo %s prejeto. Prevzem ob %s. Skupaj %s €.', $o['code'], hm(dt($o['pickup_at'])), number_format($o['total_cents'] / 100, 2, ',', '')));
+    if ($o['phone']) sms_order_confirmed($rid, $o);
     return $o;
 }

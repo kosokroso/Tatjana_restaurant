@@ -31,7 +31,7 @@ function body(?array $set = null): array {
  * obravnava kot manjkajoče polje (409), ne kot napako strežnika (500).
  */
 function ai_clean(array $b): array {
-    $max = ['name' => 80, 'notes' => 500, 'phone' => 30, 'caller_phone' => 30, 'code' => 12, 'zone' => 40, 'zone_pref' => 40];
+    $max = ['name' => 80, 'notes' => 500, 'phone' => 30, 'caller_phone' => 30, 'code' => 12, 'zone' => 40, 'zone_pref' => 40, 'lang' => 5];
     foreach ($max as $k => $n) {
         if (!array_key_exists($k, $b)) continue;
         if (is_string($b[$k])) $b[$k] = mb_substr($b[$k], 0, $n);
@@ -100,7 +100,7 @@ try {
                 out(['ok' => true, 'reservation' => ai_res(cancel_reservation($rid, (int)$r['id']))]);
             case 'ai/reservations/change':
                 $r = ai_lookup($rid, $b);
-                out(['ok' => true, 'reservation' => ai_res(change_reservation($rid, (int)$r['id'], array_intersect_key($b, array_flip(['date', 'time', 'party_size', 'zone_pref', 'notes']))))]);
+                out(['ok' => true, 'reservation' => ai_res(change_reservation($rid, (int)$r['id'], array_intersect_key($b, array_flip(['date', 'time', 'party_size', 'zone_pref', 'notes', 'lang']))))]);
             case 'ai/menu':
                 out(['ok' => true, 'menu' => menu_for_ai($rid)]);
             case 'ai/orders/quote':
@@ -294,7 +294,7 @@ try {
             $o = row('SELECT * FROM orders WHERE id = ? AND restaurant_id = ?', [(int)need('id'), $rid]);
             if (!$o) fail('not_found', 'Naročilo ne obstaja.', 404);
             update('orders', ['status' => $st, 'updated_at' => now_str()], 'id = ?', [(int)$o['id']]);
-            if ($st === 'ready' && $o['phone']) queue_sms($rid, $o['phone'], "Vaše naročilo {$o['code']} je pripravljeno za prevzem.");
+            if ($st === 'ready' && $o['phone']) sms_order_ready($rid, $o);
             out(['ok' => true]);
         case 'orders/create':
             out(['ok' => true, 'order' => create_order($rid, $b, 'manual', true)]);
@@ -338,6 +338,22 @@ try {
             out(['ok' => true, 'api_key' => $k]);
         case 'notifications':
             out(['ok' => true, 'notifications' => rows('SELECT * FROM notifications WHERE restaurant_id = ? ORDER BY id DESC LIMIT 50', [$rid])]);
+
+        // ---- SMS gostom (lib/sms.php) ----
+        case 'sms/for':
+            sms_schema();
+            $type = ($b['ref_type'] ?? '') === 'order' ? 'order' : 'reservation';
+            out(['ok' => true, 'sms' => array_map('sms_out', rows('SELECT * FROM notifications WHERE restaurant_id = ? AND ref_type = ? AND ref_id = ? ORDER BY id', [$rid, $type, (int)need('ref_id')]))]);
+        case 'sms/log':
+            sms_schema();
+            out(['ok' => true, 'provider' => sms_provider_label(),
+                'sms' => array_map('sms_out', rows("SELECT * FROM notifications WHERE restaurant_id = ? AND channel = 'sms' ORDER BY id DESC LIMIT 20", [$rid]))]);
+        case 'sms/test':
+            $to = sms_mobile(is_string($b['phone'] ?? null) ? $b['phone'] : '');
+            if (!$to) fail('invalid', 'Vpiši mobilno številko, npr. 041 123 456.');
+            $id = sms_queue($rid, 'test', null, null, $to, sms_text($rid, 'test', sms_lang($b['lang'] ?? null, $to)));
+            sms_dispatch(1, $id);
+            out(['ok' => true, 'sms' => sms_out(row('SELECT * FROM notifications WHERE id = ?', [$id]))]);
     }
     fail('not_found', 'Neznana pot.', 404);
 } catch (BookingError $e) {

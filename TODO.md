@@ -25,7 +25,7 @@
 - [ ] Ali se poddomena v cPanelu da usmeriti na podmapo `public/` repozitorija?
 - [ ] Ime poddomene (npr. `rezervacije.tatjana.ai`); ali je domena `tatjana.ai` na istem cPanelu?
 - [ ] Pilotna restavracija: ime, št. miz, trajanje obroka, max oseb, združevanje miz, čakalni seznam, kako zdaj vodijo rezervacije.
-- [ ] SMS ponudnik (pred fazo 4).
+- [x] SMS ponudnik: DIDWW (29. 11. 2026). Koda pripravljena, nastavitev trunka in crona v docs/SMS.md.
 - [ ] Rok hrambe kontaktov gostov (predlog 90 dni).
 - [ ] Ali je repo javen (kot Tatjana) ali zaseben?
 

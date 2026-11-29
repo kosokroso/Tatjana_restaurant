@@ -779,6 +779,28 @@ async function setResStatus(r, status) {
 }
 function refreshCurrent() { if (S.view === 'pregled') loadDay(); else if (S.view === 'rezervacije') (S.reloadList || viewList)(); }
 
+/* Jezik SMS: izbran (Tatjana pošlje jezik klica) ali samodejno po številki, kot v lib/sms.php. */
+const LANGS = { sl: 'Slovenščina', en: 'English', it: 'Italiano' };
+const autoLang = p => { const t = String(p || '').replace(/[^\d+]/g, '').replace(/^00/, '+'); return !t || t.startsWith('0') || t.startsWith('+386') ? 'sl' : t.startsWith('+39') ? 'it' : 'en'; };
+const langLabel = (lang, phone) => LANGS[lang] || `${LANGS[autoLang(phone)]} (po številki)`;
+const langOptions = cur => `<option value="">Samodejno (po številki)</option>${Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${l}</option>`).join('')}`;
+/* SMS gostom: stanja iz lib/sms.php v besedah za osebje. */
+const SMS_ST = { queued: 'V vrsti', sending: 'Pošiljam', sent: 'Poslano', delivered: 'Dostavljeno', logged: 'Zapisano, ne poslano (ponudnik ni nastavljen)', disabled: 'Ne pošiljamo (izklopljeno v Nastavitvah)', skipped: 'Ni poslano', blocked: 'Ni poslano', failed: 'Napaka' };
+const smsTime = m => (m.sent_at || m.created_at || '').slice(11, 16);
+const smsBad = m => ['failed', 'skipped', 'blocked'].includes(m.status);
+function smsRowHTML(m) {
+  return `<div class="kv"><span>${esc(smsTime(m))} · ${esc(m.label)} · ${esc(fmtTel(m.recipient))}</span><b class="${smsBad(m) ? 'wn' : ''}">${esc(SMS_ST[m.status] || m.status)}${m.error ? `<span class="hint" style="display:block;font-weight:400">${esc(m.error)}</span>` : ''}</b></div>`;
+}
+/* Podrobnosti: vrstica "SMS" se naloži naknadno (ne zadrži odpiranja). */
+async function smsInto(el, refType, refId) {
+  const box = $('[data-sms]', el); if (!box) return;
+  try {
+    const j = await api('sms/for', { ref_type: refType, ref_id: refId });
+    if (!box.isConnected) return;
+    box.innerHTML = j.sms.length ? j.sms.map(m => `<span class="${smsBad(m) ? 'wn' : ''}">${esc(m.label)}: ${esc(SMS_ST[m.status] || m.status)}${m.status === 'sent' || m.status === 'delivered' ? ' ' + esc(smsTime(m)) : ''}${m.error ? ' · ' + esc(m.error) : ''}</span>`).join('<br>') : 'ni poslan';
+  } catch { box.textContent = '?'; }
+}
+
 /* Podrobnosti rezervacije: vsi podatki in vsa dejanja na enem mestu. */
 function resDetail(r) {
   markOpened(r.id);
@@ -790,7 +812,8 @@ function resDetail(r) {
     <div>${kv('Osebe', r.party_size)}${kv('Miza', r.tables.length ? esc(fullTables(r)) + (zone ? ' · ' + esc(zone) : '') : 'brez mize')}
       ${r.phone ? kv('Telefon', `<a href="${telHref(r.phone)}">${esc(fmtTel(r.phone))}</a>`) : ''}
       ${r.notes ? kv('Opomba', esc(r.notes), 'note') : ''}${r.email ? kv('E-pošta', esc(r.email)) : ''}
-      ${kv('Čas', `${timeOf(r.start_at)}–${timeOf(r.end_at)}`)}${kv('Vir', `${esc(SRC[r.source] || r.source)} · koda ${esc(r.code)}`)}</div>`;
+      ${kv('Čas', `${timeOf(r.start_at)}–${timeOf(r.end_at)}`)}${kv('Vir', `${esc(SRC[r.source] || r.source)} · koda ${esc(r.code)}`)}
+      ${r.phone ? `<div class="kv"><span>SMS</span><b data-sms>…</b></div>${kv('Jezik SMS', esc(langLabel(r.lang, r.phone)))}` : ''}</div>`;
   let foot = '';
   if (r.status === 'confirmed' && isT) foot += `<button class="btn primary lg mut" data-act="seated">Prišli</button>`;
   if (r.status === 'seated') foot += `<button class="btn primary lg mut" data-act="completed">Odšli</button>`;
@@ -800,6 +823,7 @@ function resDetail(r) {
   if (live) foot += `<button class="btn ghost danger mut" data-cancel>Prekliči rezervacijo</button>`;
   const h = host('Rezervacija', body, foot);
   if (h.panel) S.aside = { kind: 'res', id: r.id };
+  if (r.phone) smsInto(h.el, 'reservation', r.id);
   $$('[data-act]', h.el).forEach(b => b.onclick = () => { if (!h.panel) h.close(); setResStatus(r, b.dataset.act); });
   const ed = $('[data-edit]', h.el); if (ed) ed.onclick = async () => { await ensureTables(); resModal(r); };
   const ca = $('[data-cancel]', h.el); if (ca) ca.onclick = () => { if (!h.panel) h.close(); setResStatus(r, 'cancelled'); };
@@ -833,7 +857,8 @@ function resModal(r = {}) {
     <details class="moreopt" ${v.zone_pref || dur ? 'open' : ''}><summary>Več možnosti <span class="muted">cona, trajanje, e-pošta</span></summary>
       <div class="grid2"><label>Cona<select name="zone_pref"><option value="">Vseeno</option>${zones.map(z => `<option ${z === v.zone_pref ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select></label>
       <label>Trajanje (min)<input type="number" name="duration_minutes" min="15" step="15" value="${dur}" placeholder="privzeto"></label>
-      <label>E-pošta<input name="email" type="email" value="${esc(v.email)}"></label></div></details>
+      <label>E-pošta<input name="email" type="email" value="${esc(v.email)}"></label>
+      <label>Jezik SMS<select name="lang">${langOptions(r.lang)}</select></label></div></details>
     <div class="avail" id="avail">Preverjam …</div>`,
     `<div class="pair"><button class="btn lg" data-x2>Zapri</button><button class="btn primary lg mut" data-save>${isEdit ? 'Shrani' : 'Rezerviraj'}</button></div>${isEdit ? '<button class="btn ghost danger mut" data-del>Prekliči rezervacijo</button>' : ''}`, 'form');
   const el = h.el, f = n => $(`[name=${n}]`, el);
@@ -845,7 +870,7 @@ function resModal(r = {}) {
     $$('#tchips [data-t]', el).forEach(b => b.onclick = () => { tsel = b.dataset.t === '' || b.dataset.t === 'keep' ? b.dataset.t : +b.dataset.t; drawTables(); check(); });
   };
   const data = () => {
-    const d = { date: f('date').value, time: f('time').value, party_size: party(), name: f('name').value.trim(), phone: f('phone').value.trim(), email: f('email').value.trim(), notes: f('notes').value.trim(), zone_pref: f('zone_pref').value || null };
+    const d = { date: f('date').value, time: f('time').value, party_size: party(), name: f('name').value.trim(), phone: f('phone').value.trim(), email: f('email').value.trim(), notes: f('notes').value.trim(), zone_pref: f('zone_pref').value || null, lang: f('lang').value };
     if (tsel === 'keep') d.table_ids = curTables; else if (tsel) d.table_ids = [+tsel];
     if (f('duration_minutes').value) d.duration_minutes = +f('duration_minutes').value;
     return d;
@@ -865,10 +890,12 @@ function resModal(r = {}) {
       const times = [];
       hours.forEach(([o, c]) => { let a = toMin(o), b = toMin(c); if (b <= a) b += 1440; for (let m = a; m <= b - 60; m += 30) if (m >= from) times.push(fromMin(m)); });
       const cur = f('time').value;
-      if (cur && !times.includes(cur)) times.push(cur);
+      if (isEdit && cur && !times.includes(cur)) times.push(cur); // obstoječa ura ostane izbirna samo pri urejanju
       times.sort();
       const res = await Promise.all(times.map(t => api('availability', { date: d, time: t, party_size: p, zone: f('zone_pref').value || null, exclude_id: r.id }).then(a => a.available).catch(() => true)));
       if (run !== slotRun) return;
+      // nova rezervacija: privzeta ura izven delovnega časa ali polna -> prva prosta ura
+      if (!isEdit && !times.some((t, i) => t === f('time').value && res[i])) { const i = res.findIndex(Boolean); if (i >= 0) { f('time').value = times[i]; check(); } }
       box.innerHTML = times.length ? times.map((t, i) => `<button type="button" class="chip ${t === f('time').value ? 'on' : ''} ${res[i] ? '' : 'x'}" data-time="${t}" ${res[i] || t === cur ? '' : 'disabled'}>${t}</button>`).join('') : '<span class="hint">Danes ni več prostih terminov. Uro vpiši ročno.</span>';
       $$('#slots [data-time]', el).forEach(b => b.onclick = () => { f('time').value = b.dataset.time; $$('#slots .chip', el).forEach(x => x.classList.toggle('on', x === b)); check(); });
     } catch (e) { box.innerHTML = `<span class="hint">${esc(e.message)}</span>`; }
@@ -1202,6 +1229,7 @@ async function orderModal() {
   const md = modal('Novo naročilo za prevzem', `
     <div class="grid2"><label>Ime<input name="name"></label><label>Telefon<input name="phone"></label></div>
     <div class="grid2"><label>Datum prevzema<input type="date" name="pdate" value="${S.odate || today()}"></label><label>Ura prevzema<input type="time" name="ptime" step="300"></label></div>
+    <label>Jezik SMS<select name="olang">${langOptions('')}</select></label>
     <label>Iskanje jedi<input id="isearch" placeholder="npr. pica"></label>
     <div class="pick" id="ipick"></div>
     <h3>Košarica</h3><div id="cart" class="stack"></div>
@@ -1243,7 +1271,7 @@ async function orderModal() {
     if (!f('name')) return toast('Vpiši ime.', true);
     if (!cart.length) return toast('Košarica je prazna.', true);
     try {
-      await api('orders/create', { name: f('name'), phone: f('phone'), notes: f('notes'), pickup_time: f('pdate') + ' ' + f('ptime'), items: cart.map(l => ({ item_id: l.it.id, qty: l.qty, options: [...l.opts], notes: l.notes })) });
+      await api('orders/create', { name: f('name'), phone: f('phone'), notes: f('notes'), lang: f('olang'), pickup_time: f('pdate') + ' ' + f('ptime'), items: cart.map(l => ({ item_id: l.it.id, qty: l.qty, options: [...l.opts], notes: l.notes })) });
       toast('Naročilo ustvarjeno'); md.close(); S.reloadOrders && S.reloadOrders();
     } catch (e) { toast(e.message, true); }
   };
@@ -1344,9 +1372,15 @@ async function viewSettings() {
       <h3>Povprečen čas obiska</h3><table class="simple" id="durs"><tr><th>Do oseb</th><th>Minut</th><th></th></tr>${st.durations.map(d => durRow(d)).join('')}</table><div><button class="btn sm" id="adddur">+ Pravilo</button></div></div>
     <div class="card pad stack"><h3>Prevzem hrane</h3><div class="grid4"><label class="check"><input type="checkbox" data-s="pickup_enabled" ${st.pickup_enabled ? 'checked' : ''}> Sprejemamo naročila za prevzem</label><label>Privzeti čas priprave (min)<input type="number" data-s="pickup_prep_minutes" value="${st.pickup_prep_minutes}"></label><label>Termin kuhinje (min)<input type="number" data-s="pickup_slot_minutes" value="${st.pickup_slot_minutes}"></label><label>Največ naročil na termin<input type="number" data-s="max_orders_per_slot" value="${st.max_orders_per_slot}"></label></div></div>
     <div class="card pad stack"><h3>Zaprti in posebni dnevi</h3><table class="simple" id="spd"><tr><th>Datum</th><th>Zaprto</th><th>Opomba</th><th></th></tr>${sp.map(spRow).join('')}</table><div><button class="btn sm" id="addsp">+ Dan</button></div></div>
+    <div class="card pad stack" id="smscard"><h3>SMS gostom</h3>
+      <p class="muted small">Potrditev rezervacije, potrditev naročila, naročilo pripravljeno in opomnik dan prej. Sporočila so brez šumnikov (en SMS namesto dveh). Ponudnik: <b id="smsprov">…</b></p>
+      <label class="check"><input type="checkbox" data-s="sms_enabled" ${st.sms_enabled ? 'checked' : ''}> Pošiljaj SMS gostom</label>
+      <label class="check"><input type="checkbox" data-s="sms_reminders" ${st.sms_reminders ? 'checked' : ''}> Opomnik dan pred rezervacijo</label>
+      <div class="grid2"><label>Ime pošiljatelja<input data-s="sms_sender" id="smssender" maxlength="11" value="${esc(st.sms_sender || '')}" placeholder="npr. PriTatjani" autocomplete="off"><span class="hint">2 do 11 črk ali številk brez presledkov, točno kot je odobreno pri DIDWW.</span></label></div>
+      <div class="frow"><label class="grow">Testni SMS na številko<input id="smstel" type="tel" inputmode="tel" placeholder="041 123 456" autocomplete="off"></label><button class="btn mut" id="smstest">Pošlji test</button></div>
+      <div id="smslog"></div></div>
     <div class="card pad stack"><h3>Tatjana</h3>
       <label>Pozdrav na začetku klica<input data-s="ai_greeting" value="${esc(st.ai_greeting)}"></label>
-      <label class="check"><input type="checkbox" data-s="sms_enabled" ${st.sms_enabled ? 'checked' : ''}> Pošiljaj SMS potrditve (ko je ponudnik SMS povezan)</label>
       <details class="moreopt"><summary>Povezava s Tatjano <span class="muted">naslov API in ključ, za tehnika</span></summary><div class="stack">
       <div><div class="small muted">Naslov API</div><code class="key">${esc(apiBase)}</code></div>
       <div><div class="small muted">API ključ (glava X-Api-Key)</div><code class="key" id="akey">${esc(j.restaurant.api_key)}</code></div>
@@ -1354,7 +1388,22 @@ async function viewSettings() {
   </div>`;
   wireNamestitev();
   // Gumb Shrani se pokaže, ko je kaj spremenjeno (Uporabniki se shranjujejo sami).
-  const dirty = e => { if (!e.target.closest('#users-card, #appcard, .moreopt summary')) $('#savebar').hidden = false; };
+  const dirty = e => { if (!e.target.closest('#users-card, #appcard, .moreopt summary, #smstel')) $('#savebar').hidden = false; };
+  // SMS: ponudnik, zadnja sporočila, testni SMS
+  const smsLog = async () => {
+    try {
+      const j = await api('sms/log');
+      $('#smsprov').textContent = j.provider;
+      $('#smslog').innerHTML = j.sms.length ? `<div class="lbl">Zadnja sporočila</div>${j.sms.slice(0, 8).map(smsRowHTML).join('')}` : '<p class="hint">Še ni poslanih sporočil.</p>';
+    } catch (e) { $('#smsprov').textContent = '?'; }
+  };
+  smsLog();
+  $('#smstest').onclick = async () => {
+    const btn = $('#smstest'); btn.disabled = true;
+    try { const j = await api('sms/test', { phone: $('#smstel').value }); toast(`Testni SMS: ${SMS_ST[j.sms.status] || j.sms.status}${j.sms.error ? ' · ' + j.sms.error : ''}`, j.sms.status === 'failed'); smsLog(); }
+    catch (e) { toast(e.message, true); }
+    btn.disabled = false;
+  };
   m.addEventListener('input', dirty); m.addEventListener('click', e => { if (e.target.closest('[data-addint],[data-rmint],[data-rmrow],#adddur,#addsp')) dirty(e); });
   const wire = () => {
     $$('[data-addint]').forEach(b => b.onclick = () => { const tr = b.closest('tr'); $('.closed', tr)?.remove(); $('.ints', tr).insertAdjacentHTML('beforeend', intHTML(tr.dataset.kind, { open_time: '12:00', close_time: '22:00', last_booking: tr.dataset.kind === 'dine' ? '20:30' : '' })); wire(); });
@@ -1370,6 +1419,8 @@ async function viewSettings() {
     const settings = {};
     $$('[data-s]').forEach(i => settings[i.dataset.s] = i.type === 'checkbox' ? i.checked : i.type === 'number' ? +i.value : i.value);
     settings.zones = $('#zones').value.split(',').map(s => s.trim()).filter(Boolean);
+    settings.sms_sender = settings.sms_sender.trim();
+    if (settings.sms_sender && !/^(?=.*[A-Za-z])[A-Za-z0-9]{2,11}$/.test(settings.sms_sender) && !/^\+?\d{8,15}$/.test(settings.sms_sender)) { $('#smssender').focus(); return toast('Ime pošiljatelja: 2 do 11 črk ali številk, brez presledkov in šumnikov.', true); }
     settings.durations = $$('#durs tr[data-dur]').map(tr => ({ max_party: +$('[data-k=max_party]', tr).value, minutes: +$('[data-k=minutes]', tr).value })).filter(d => d.max_party > 0 && d.minutes > 0);
     if (!settings.durations.length) return toast('Dodaj vsaj eno pravilo za čas obiska.', true);
     const hrs = $$('.int').map(el => ({ kind: el.dataset.kind, weekday: +el.closest('tr').dataset.day, open_time: $('[data-k=open]', el).value, close_time: $('[data-k=close]', el).value, last_booking: $('[data-k=last]', el)?.value || null }));

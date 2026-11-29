@@ -72,6 +72,8 @@ function default_settings(): array {
         'pickup_slot_minutes'  => 15,
         'max_orders_per_slot'  => 4,
         'sms_enabled'          => false,
+        'sms_sender'           => '',    // ime pošiljatelja (do 11 znakov, registrirano pri ponudniku); prazno = privzeto iz config.php
+        'sms_reminders'        => true,  // opomnik dan pred rezervacijo (cron.php)
         'ai_greeting'          => 'Pozdravljeni, tukaj Tatjana, digitalna asistentka restavracije.',
     ];
 }

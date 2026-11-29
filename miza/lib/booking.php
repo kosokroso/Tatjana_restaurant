@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/sms.php';
 
 const ACTIVE_RES = "('confirmed','seated')";
 
@@ -226,6 +227,7 @@ function create_reservation(int $rid, array $d, string $source, bool $staff = fa
     if ($party < 1) throw new BookingError('invalid', 'Število oseb mora biti vsaj 1.');
     $start = dt($d['date'] . ' ' . $d['time']);
 
+    lang_schema();
     $pdo = db();
     $pdo->beginTransaction();
     try {
@@ -263,6 +265,7 @@ function create_reservation(int $rid, array $d, string $source, bool $staff = fa
             'zone_pref' => $d['zone_pref'] ?? null,
             'status' => 'confirmed',
             'source' => $source,
+            'lang' => clean_lang($d['lang'] ?? null), // jezik SMS (Tatjana: jezik klica); prazno = po številki
             'created_at' => now_str(),
             'updated_at' => now_str(),
         ]);
@@ -273,10 +276,7 @@ function create_reservation(int $rid, array $d, string $source, bool $staff = fa
         throw $e;
     }
     $res = reservation_out(row('SELECT * FROM reservations WHERE id = ?', [$id]));
-    if ($res['phone']) {
-        queue_sms($rid, $res['phone'], sprintf('Rezervacija potrjena: %s ob %s, %d oseb. Koda %s.',
-            dt($res['start_at'])->format('j. n. Y'), hm(dt($res['start_at'])), $party, $res['code']));
-    }
+    if ($res['phone']) sms_reservation_confirmed($rid, $res);
     return $res;
 }
 
@@ -308,6 +308,7 @@ function change_reservation(int $rid, int $id, array $d, bool $staff = false): a
     $party = (int)($d['party_size'] ?? $r['party_size']);
     $zone = $d['zone_pref'] ?? $r['zone_pref'];
 
+    lang_schema();
     $pdo = db();
     $pdo->beginTransaction();
     try {
@@ -337,6 +338,7 @@ function change_reservation(int $rid, int $id, array $d, bool $staff = false): a
         }
         $upd = ['start_at' => fmt($start), 'end_at' => fmt($end), 'party_size' => $party, 'zone_pref' => $zone, 'updated_at' => now_str()];
         foreach (['name', 'phone', 'email', 'notes'] as $f) if (array_key_exists($f, $d)) $upd[$f] = $f === 'phone' && $d[$f] ? normalize_phone($d[$f]) : $d[$f];
+        if (array_key_exists('lang', $d)) $upd['lang'] = clean_lang($d['lang']);
         update('reservations', $upd, 'id = ?', [$id]);
         q('DELETE FROM reservation_tables WHERE reservation_id = ?', [$id]);
         foreach ($tables as $t) insert('reservation_tables', ['reservation_id' => $id, 'table_id' => (int)$t['id']]);
@@ -348,10 +350,4 @@ function change_reservation(int $rid, int $id, array $d, bool $staff = false): a
     return reservation_out(row('SELECT * FROM reservations WHERE id = ?', [$id]));
 }
 
-function queue_sms(int $rid, string $to, string $body): void {
-    $s = restaurant_settings(get_restaurant($rid));
-    insert('notifications', [
-        'restaurant_id' => $rid, 'channel' => 'sms', 'recipient' => $to, 'body' => $body,
-        'status' => $s['sms_enabled'] ? 'queued' : 'disabled', 'created_at' => now_str(),
-    ]);
-}
+/* SMS gostom: glej lib/sms.php (vrsta, predloge, pošiljanje). */

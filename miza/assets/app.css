@@ -203,6 +203,7 @@ details.done[open]>summary .tog::before{content:"Skrij"}
 .kv{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--ln)}
 .kv>span{color:var(--mu)}
 .kv>b{text-align:right;font-weight:700;overflow-wrap:anywhere}
+.kv .wn,.kv>b.wn{color:var(--wn)}
 .kv>b a{color:inherit}
 .kv.note>b{color:var(--wn)}
 

@@ -79,6 +79,7 @@ function schema_sql(string $driver): array {
         zone_pref VARCHAR(60) NULL,
         status VARCHAR(20) NOT NULL DEFAULT 'confirmed',
         source VARCHAR(20) NOT NULL DEFAULT 'manual',
+        lang VARCHAR(5) NULL,
         created_at DATETIME NOT NULL,
         updated_at DATETIME NOT NULL,
         FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
@@ -141,6 +142,7 @@ function schema_sql(string $driver): array {
         total_cents INT NOT NULL DEFAULT 0,
         notes VARCHAR(1000) NULL,
         source VARCHAR(20) NOT NULL DEFAULT 'manual',
+        lang VARCHAR(5) NULL,
         created_at DATETIME NOT NULL,
         updated_at DATETIME NOT NULL,
         FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
@@ -164,8 +166,20 @@ function schema_sql(string $driver): array {
         recipient VARCHAR(190) NOT NULL,
         body VARCHAR(1000) NOT NULL,
         status VARCHAR(20) NOT NULL DEFAULT 'queued',
-        created_at DATETIME NOT NULL
+        created_at DATETIME NOT NULL,
+        kind VARCHAR(30) NULL,
+        ref_type VARCHAR(20) NULL,
+        ref_id INT NULL,
+        sender VARCHAR(20) NULL,
+        send_after DATETIME NULL,
+        attempts INT NOT NULL DEFAULT 0,
+        sent_at DATETIME NULL,
+        provider_id VARCHAR(64) NULL,
+        error VARCHAR(255) NULL,
+        updated_at DATETIME NULL
     )$engine";
+    $t[] = "CREATE INDEX ix_notif_queue ON notifications (status, send_after)";
+    $t[] = "CREATE INDEX ix_notif_ref ON notifications (ref_type, ref_id)";
     return $t;
 }
 
