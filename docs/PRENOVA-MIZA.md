@@ -376,6 +376,47 @@ Merim v brskalniku pri 375, 768, 1024 in 1440 px z enakimi vzorčnimi podatki in
 10. **Tloris na telefonu.** Predlagam, da se na telefonu urejevalnik ne odpre (sporočilo). Lastnik ga ureja samo na računalniku?
 11. **Meja za dva stolpca na Dan: 1000 px namesto 1180 px.** Pri 1024 px bi seznam in tloris stala drug ob drugem (tloris pomanjšan na okoli 58 %). Alternativa: tablica ostane z zavihki.
 
+### Odločitve (28. 11. 2026)
+
+Luka je odločitve prepustil meni ("naredi vse po svoje"). Odločeno:
+
+1. Vir v vrsticah rezervacij: nadomesti ga oznaka "Novo"; vir je v podrobnostih.
+2. "Novo" velja na napravo (localStorage), brez spremembe API. Šteje se od prvega zagona nove različice naprej, da stare rezervacije niso vse "nove".
+3. Statistika dneva: tablica in računalnik ob datumu, na telefonu je ni.
+4. Prevzemi na dnu seznama Dan: odstranjeni. Nova naročila oznani pas obvestil na vseh pogledih.
+5. Časovnica: samo od 700 px naprej, kot preklop v plošči miz. Na telefonu je ni.
+6. Telefon v Rezervacijah: v podrobnostih.
+7. Naročila: velja Lukova odločitev iz `PLAN-NAROCILA.md`. Vir in telefon ostaneta na kartici (ena siva vrstica), "Prekliči" ostane na kartici, a kot tih gumb levo, ločen od glavnega gumba desno.
+8. "Predano kuhinji" ostane.
+9. Preklic rezervacije in naročila brez potrditvenega okna, z "Razveljavi". Pri "Opravljeno" se klic pošlje z zamikom 6 s, da razveljavitev ne pusti poslanega SMS. Brisanje jedi in kategorije ostane s potrditvijo (ni razveljavitve).
+10. Tloris na telefonu: sporočilo, urejanje samo od 700 px.
+11. Dva stolpca na Dan od 1000 px.
+
+## Izvedeno (2. faza, 28. 11. 2026)
+
+Spremenjena samo `miza/assets/app.js` in `miza/assets/app.css`. `api.php`, `lib/`, `sw.js`, `users.js` in oblika podatkov so nespremenjeni.
+
+Preverjeno v brskalniku (lokalno, SQLite, ura simulirana na 19:30), pri 375, 768, 1024 in 1440 px:
+
+| Merilo | Prej | Zdaj |
+|---|---|---|
+| Telefon: od vrha do prve rezervacije | 290 px | 126 px (z zavihkoma Seznam / Mize) |
+| Telefon: rezervacij nad pregibom | 2 | 6 |
+| Vodoravno drsenje strani (vsi pogledi, vse širine) | Naročila pri 375 in 768 | nikjer |
+| Gumbi pod 44 px na dotik (Dan, telefon) | 32 do 40 px | 0 |
+| Najmanjša pisava v vrstici rezervacije (telefon) | 13 px | 15 px |
+| Kontrast `--muted` na podlagi | 3,63 | 5,29 |
+| Obvestilo o Tatjanini rezervaciji | 3,2 s | do odprtja ali zaprtja |
+| Zamuda na tlorisu | ni vidna | rdeč rob in "zamuja N min" |
+
+Preizkušena dejanja: Prišli, Odšli, Ni prišel z Razveljavi (pri Odšli se vrneta miza in trajanje); gost brez rezervacije (s predlagano mizo, z mize na tlorisu) in Razveljavi; nova rezervacija in urejanje (dvojna zasedba še vedno vpraša); iskanje na Dan in v Rezervacijah (ime brez šumnikov, telefon v obliki 041 …, koda); obvestilo in oznaka "Novo" ob novi Tatjanini rezervaciji; naročila Predano kuhinji in Razveljavi, Opravljeno z zamikom 6 s (strežnik dobi stanje šele po 6 s; Razveljavi v tem času ne pošlje nič); izklop in vklop jedi; nastavitve (vrstica Shrani ob spremembi); brez povezave (pas, zaklenjeni gumbi, branje Dan, Naročila, Rezervacije, Meni; Nastavitve povedo, da niso shranjene); odjava pobriše shranjene podatke.
+
+Najdeno med delom:
+- **Napaka v `api.php` (`reservations/list`), ni popravljena:** iskanje brez števk doda `phone LIKE '%%'` in vrne vse rezervacije. Iskanje po telefonu v obliki 041 … ne najde številk, shranjenih kot +38641 … Vmesnik zdaj pošlje številko brez 0 / 386 in rezultate filtrira še sam, zato iskanje deluje. Pravi popravek je v `api.php` (pogoj za telefon samo, ko iskanje vsebuje vsaj 3 števke).
+- Po odjavi je `route()` padel na `S.me = null` (napaka v konzoli). Popravljeno z varovalom.
+
+Ni preverjeno: pravi telefon in tablica (samo emulacija v brskalniku), zvok, namestitev PWA na napravo, MySQL na cPanelu.
+
 ## Tehnične opombe za 2. fazo
 
 - Spremembe samo v `miza/assets/app.js`, `miza/assets/app.css` in po potrebi `miza/index.php` (samo oznake, brez novih virov). `api.php`, `lib/`, oblika podatkov in imena polj ostanejo.
