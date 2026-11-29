@@ -834,7 +834,7 @@ async function viewList() {
   const load = async () => {
     const j = await api('reservations/list', { from: S.lf.from, to: S.lf.to, q: isTelQuery(S.lf.q) ? telCore(S.lf.q) : S.lf.q });
     if (S.view !== 'rezervacije') return;
-    // api.php ob iskanju brez števk doda "phone LIKE '%%'" in vrne vse; zato filtriramo še tu.
+    // Strežnik išče po imenu, kodi in telefonu; tu še enkrat filtriramo, da se ime ujema tudi brez šumnikov (kovac = Kovač).
     const rs = S.lf.q ? j.reservations.filter(r => matchRes(r, S.lf.q)) : j.reservations, byDay = new Map();
     rs.forEach(r => { const d = r.start_at.slice(0, 10); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(r); });
     const dname = d => d === today() ? 'Danes · ' + dateLabel(d).toLowerCase() : d === addDays(today(), 1) ? 'Jutri · ' + dateLabel(d).toLowerCase() : dateLabel(d);

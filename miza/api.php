@@ -226,7 +226,16 @@ try {
             $to = (string)($b['to'] ?? dt($from)->modify('+30 days')->format('Y-m-d'));
             $sql = 'SELECT * FROM reservations WHERE restaurant_id = ? AND start_at >= ? AND start_at < ?';
             $p = [$rid, "$from 00:00:00", dt($to)->modify('+1 day')->format('Y-m-d 00:00:00')];
-            if (!empty($b['q'])) { $sql .= ' AND (LOWER(name) LIKE ? OR phone LIKE ? OR code = ?)'; $qq = '%' . mb_strtolower($b['q']) . '%'; array_push($p, $qq, '%' . preg_replace('/\D/', '', $b['q']) . '%', strtoupper($b['q'])); }
+            if (is_string($b['q'] ?? null) && trim($b['q']) !== '') {
+                $q = mb_substr(trim($b['q']), 0, 80);
+                $sql .= ' AND (LOWER(name) LIKE ? OR code = ?';
+                array_push($p, '%' . mb_strtolower($q) . '%', strtoupper($q));
+                // Telefon je shranjen kot +38641…, osebje vpiše 041 …: primerjamo jedro brez 00 / 386 / 0.
+                // Brez vsaj 3 števk pogoja ni; prej je bil "phone LIKE '%%'" in je vrnil vse rezervacije.
+                $tel = preg_replace('/^0/', '', preg_replace('/^(00)?386/', '', preg_replace('/\D/', '', $q)));
+                if (strlen($tel) >= 3) { $sql .= ' OR phone LIKE ?'; $p[] = '%' . $tel . '%'; }
+                $sql .= ')';
+            }
             out(['ok' => true, 'reservations' => array_map('reservation_out', rows($sql . ' ORDER BY start_at LIMIT 500', $p))]);
 
         // ---- meni ----
