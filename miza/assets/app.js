@@ -120,12 +120,12 @@ function drawNotice() {
   if (res.length) {
     const r = res[0];
     const txt = res.length === 1 ? `Nova rezervacija (Tatjana): ${dateLabel(r.start_at.slice(0, 10))} ${timeOf(r.start_at)}, ${r.name}, ${r.party_size} os.` : `${res.length} nove rezervacije od Tatjane`;
-    rows.push(`<div class="nrow" data-k="res"><span>${esc(txt)}</span><button class="btn sm" data-open>${res.length === 1 ? 'Odpri' : 'Pokaži'}</button><button class="ib ghost" data-close aria-label="Zapri obvestilo">${ic('x')}</button></div>`);
+    rows.push(`<div class="nrow" data-k="res">${ic('mic')}<span>${esc(txt)}</span><button class="btn ghost" data-open>${res.length === 1 ? 'Odpri' : 'Pokaži'}</button><button class="ib ghost" data-close aria-label="Zapri obvestilo">${ic('x')}</button></div>`);
   }
   if (ord.length && S.view !== 'narocila') {
     const o = ord[0];
     const txt = ord.length === 1 ? `Novo naročilo za prevzem${o.pickup_at ? ': ' + timeOf(o.pickup_at) + ', ' + o.name : ''}` : `${ord.length} nova naročila za prevzem`;
-    rows.push(`<div class="nrow" data-k="ord"><span>${esc(txt)}</span><button class="btn sm" data-open>Odpri</button><button class="ib ghost" data-close aria-label="Zapri obvestilo">${ic('x')}</button></div>`);
+    rows.push(`<div class="nrow" data-k="ord">${ic('narocila')}<span>${esc(txt)}</span><button class="btn ghost" data-open>Odpri</button><button class="ib ghost" data-close aria-label="Zapri obvestilo">${ic('x')}</button></div>`);
   }
   el.innerHTML = rows.join('');
   el.hidden = !rows.length;
@@ -143,20 +143,27 @@ function drawNotice() {
 }
 /* Ikone: črtne, 24 px mreža, brez emojijev (na vsaki napravi izgledajo drugače). */
 const ICONS = {
-  pregled: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  rezervacije: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
-  narocila: '<path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+  pregled: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  rezervacije: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  seznam: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  narocila: '<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   tloris: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><circle cx="17.5" cy="6.5" r="3.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  mreza: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  stol: '<path d="M6 21v-8h12v8M6 13V4h12v9M6 17h12"/>',
+  ura: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/>',
+  opozorilo: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  uredi: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   meni: '<path d="M7 3v7M4 3v4a3 3 0 0 0 6 0V3M7 10v11"/><path d="M17 21V3c-2.6 1.1-4 4-4 8h4"/>',
   nastavitve: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-  vec: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+  vec: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   odjava: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
   levo: '<path d="M15 6l-6 6 6 6"/>', desno: '<path d="M9 6l6 6-6 6"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   isci: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   dol: '<path d="M6 9l6 6 6-6"/>',
   opomba: '<path d="M5 4h10l4 4v12H5z"/><path d="M9 13h6M9 17h4"/>',
-  telefon: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  telefon: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
   zvok: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
   zvokOff: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4M4 4l16 16"/>',
 };
@@ -168,7 +175,7 @@ const LOGO = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-
 function modal(title, body, foot = '', cls = '') {
   $$('.modal-bg').forEach(x => x._close ? x._close() : x.remove());
   const bg = document.createElement('div'); bg.className = 'modal-bg ' + cls;
-  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="mh"><h2>${esc(title)}</h2><button class="ib ghost" data-x aria-label="Zapri">${ic('x')}</button></div><div class="mb">${body}</div>${foot ? `<div class="mf">${foot}</div>` : ''}</div>`;
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab" aria-hidden="true"></div><div class="mh"><h2>${esc(title)}</h2><button class="ib ghost" data-x aria-label="Zapri">${ic('x')}</button></div><div class="mb">${body}</div>${foot ? `<div class="mf">${foot}</div>` : ''}</div>`;
   document.body.appendChild(bg);
   const onKey = e => { if (e.key === 'Escape') close(); };
   const close = () => { document.removeEventListener('keydown', onKey); bg.remove(); };
@@ -210,17 +217,16 @@ async function predpomni() {
 }
 function renderLogin() {
   stopPolling();
-  $('#app').innerHTML = `<div class="auth-wrap"><form class="auth" id="lf">
-    <div class="logo">${LOGO}</div>
-    <h1>Tatjana Miza</h1><p class="muted">Rezervacije in naročila za prevzem</p>
-    <div id="lerr"></div>
+  $('#app').innerHTML = `<div class="auth-wrap"><div class="auth-band"><div class="clock">${new Date().toTimeString().slice(0, 5)}</div></div><form class="auth" id="lf">
+    <div><div class="lbl">Prijava</div><h1>Tatjana Miza</h1><p class="mu" style="margin-top:var(--s2)">Rezervacije miz in naročila za prevzem</p></div>
     <label>E-naslov<input name="email" type="email" required autofocus autocomplete="username"></label>
-    <label>Geslo<input name="password" type="password" required autocomplete="current-password"></label>
-    <button class="btn primary">Prijava</button></form></div>`;
+    <label>Geslo<input name="password" type="password" required autocomplete="current-password" aria-describedby="lerr"></label>
+    <div id="lerr" class="hint wn" role="alert"></div>
+    <button class="btn primary">Prijava</button><p class="hint">Dostop dobite pri vodji lokala.</p></form></div>`;
   $('#lf').onsubmit = async e => {
     e.preventDefault();
     try { await api('auth/login', Object.fromEntries(new FormData(e.target))); try { localStorage.removeItem('tm_odjava'); } catch { } boot(); }
-    catch (err) { $('#lerr').innerHTML = `<div class="alert">${esc(err.message)}</div>`; }
+    catch (err) { $('#lerr').textContent = err.message + ' Poskusite znova.'; }
   };
 }
 /* [ključ, kratka oznaka, polno ime, v spodnji vrstici na telefonu] */
@@ -236,7 +242,7 @@ async function doLogout() {
 }
 function shell() {
   if (!$('.shell')) {
-    $('#app').innerHTML = `<div class="shell"><nav class="rail" aria-label="Glavna navigacija"><div class="brand" title="${esc(S.me.restaurant.name)}">${LOGO}</div>
+    $('#app').innerHTML = `<div class="shell"><nav class="rail" aria-label="Glavna navigacija"><div class="brand">${esc(S.me.restaurant.name)}</div>
       ${NAV.map(([k, t, , main], i) => `${!main && NAV[i - 1][3] ? '<hr class="rail-sep">' : ''}<a class="ni ${main ? '' : 'alt'}" href="#${k}" data-nav="${k}">${ic(k)}<span>${t}</span>${k === 'narocila' ? '<span class="badge" id="obadge" hidden></span>' : ''}</a>`).join('')}
       <button class="ni more" id="morebtn" aria-label="Več">${ic('vec')}<span>Več</span></button>
       <div class="rail-foot"><button class="ni" id="sndbtn" aria-label="Zvok obvestil"></button><button class="ni" id="logout" title="${esc(S.me.user.email)}">${ic('odjava')}<span>Odjava</span></button></div>
@@ -292,82 +298,119 @@ function tableState(t, minute) {
   const rs = S.day.reservations.filter(r => ['confirmed', 'seated'].includes(r.status) && r.tables.some(x => +x.id === +t.id));
   const cur = rs.find(r => minOf(r.start_at, S.day.date) <= minute && minute < minOf(r.end_at, S.day.date));
   if (cur) {
-    // Zamuda mora biti vidna tudi na tlorisu, ne samo v seznamu.
+    // Zamuda mora biti vidna tudi pri mizah, ne samo v seznamu.
     const late = S.day.date === today() ? lateMin(cur, nowMin()) : 0;
-    return { cls: cur.status === 'seated' ? 'seated' : 'res' + (late > 10 ? ' late' : ''), sub: late > 10 ? `zamuja ${late} min` : `${esc(cur.name.split(' ')[0])} · ${cur.party_size}`, res: cur };
+    return { cls: cur.status === 'seated' ? 'seated' : 'res' + (late > 10 ? ' late' : ''), late, sub: late > 10 ? `zamuja ${late} min` : `${esc(cur.name.split(' ')[0])} · ${cur.party_size}`, res: cur };
   }
-  // Vsaka miza pove svojo naslednjo rezervacijo dneva; v uri pred njo je "kmalu",
-  // da je natakar ne odda gostu brez rezervacije.
+  // Vsaka miza pove svojo naslednjo rezervacijo dneva; v uri pred njo je "kmalu".
   const ahead = rs.filter(r => minOf(r.start_at, S.day.date) > minute).sort((a, b) => a.start_at.localeCompare(b.start_at));
   const next = ahead[0];
   if (!next) return { cls: '', sub: '' };
   const inMin = minOf(next.start_at, S.day.date) - minute;
   return { cls: inMin <= 60 ? 'soon' : 'later', sub: `${timeOf(next.start_at)} ${esc(next.name.split(' ')[0])} · ${next.party_size}`, next };
 }
+/* Ploščica mize v mreži: stanje nikoli samo barva (črta, vzorec ali beseda). */
+function tileState(t, minute) {
+  if (!+t.reservable) return { cls: 'na', st: 'Ni za rez.' };
+  const s = tableState(t, minute);
+  if (s.res) return s.res.status === 'seated' ? { cls: 'occ', st: 'Gostje', res: s.res } : s.late > 10 ? { cls: 'late', st: `Zamuja ${s.late}`, res: s.res } : { cls: 'res', st: timeOf(s.res.start_at), res: s.res };
+  if (s.next) return { cls: s.cls === 'soon' ? 'soon' : 'res', st: timeOf(s.next.start_at), next: s.next };
+  return { cls: '', st: 'Prosto' };
+}
 function tableHTML(t, extra = '', sub = '') {
   return `<div class="tbl ${t.shape === 'round' ? 'round' : ''} ${+t.reservable ? '' : 'off'} ${extra}" data-tid="${t.id ?? t._k}"
     style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px"><b>${esc(t.name)}</b><span class="sub">${sub || (t.min_seats + ' do ' + t.max_seats + ' oseb')}</span><span class="rz"></span></div>`;
 }
 const wide = () => matchMedia('(min-width:1000px)').matches;
+const phoneW = () => matchMedia('(max-width:699px)').matches;
+/* slovenska dvojina: 1 rezervacija, 2 rezervaciji, 3 rezervacije, 5 rezervacij */
+function pl(n, [one, two, few, many]) { const k = n % 100; return `${n} ${k === 1 ? one : k === 2 ? two : k === 3 || k === 4 ? few : many}`; }
+const plRez = n => pl(n, ['rezervacija', 'rezervaciji', 'rezervacije', 'rezervacij']);
+const plGost = n => pl(n, ['gost', 'gosta', 'gostje', 'gostov']);
+const plOseba = n => pl(n, ['osebo', 'osebi', 'osebe', 'oseb']);
+const dayWord = d => d === today() ? 'Danes' : d === addDays(today(), 1) ? 'Jutri' : dateLabel(d);
+const LEGEND = '<div class="legend"><span><i class="lgd"></i>Prosto</span><span><i class="lgd res"></i>Rezervirano</span><span><i class="lgd soon"></i>Kmalu</span><span><i class="lgd occ"></i>Gostje</span><span><i class="lgd late"></i>Zamuja</span><span><i class="lgd na"></i>Ni za rez.</span></div>';
 
-/* Glava z datumom: puščici, tap na datum odpre koledar, "Danes" samo, ko ni danes. */
+/* Svetla glava strani čez celo širino. */
+function pageHead(title, sub = '', right = '') {
+  return `<div class="hd"><div class="top"><div class="ttl grow"><h1 class="h1">${esc(title)}</h1>${sub ? `<div class="sm mu">${sub}</div>` : ''}</div>${right}</div></div>`;
+}
+/* Datum: puščici, tap na datum odpre koledar, "Danes" samo, ko ni danes. */
 function shortLabel(s) { const d = new Date(s + 'T12:00:00'); return DAYS[d.getDay() || 7].slice(0, 3) + ', ' + d.getDate() + '. ' + (d.getMonth() + 1) + '.'; }
-function dateNavHTML(date) {
-  return `<div class="dnav"><button class="ib" data-dn="-1" aria-label="Prejšnji dan">${ic('levo')}</button>
-    <span class="dpwrap"><button class="dtitle" data-dpick aria-label="Izberi datum, zdaj ${esc(dateLabel(date))}"><span class="dl-long">${dateLabel(date)}</span><span class="dl-short">${shortLabel(date)}</span></button><input type="date" class="dpick" value="${date}" tabindex="-1" aria-hidden="true"></span>
-    <button class="ib" data-dn="1" aria-label="Naslednji dan">${ic('desno')}</button>
-    ${date !== today() ? '<button class="btn sm" data-dtoday>Danes</button>' : ''}</div>`;
+function dateTitleHTML(date, cls = 'dtitle') {
+  return `<span class="dpwrap"><button class="${cls}" data-dpick aria-label="Izberi datum, zdaj ${esc(dateLabel(date))}"><span class="dl-long">${dateLabel(date)}</span><span class="dl-short">${shortLabel(date)}</span></button><input type="date" class="dpick" value="${date}" tabindex="-1" aria-hidden="true"></span>`;
 }
 function wireDateNav(root, date, set) {
   $$('[data-dn]', root).forEach(b => b.onclick = () => set(addDays(date, +b.dataset.dn)));
   const inp = $('.dpick', root);
   inp.onchange = () => { if (inp.value) set(inp.value); };
   $('[data-dpick]', root).onclick = () => { try { inp.showPicker(); } catch { inp.focus(); inp.click(); } };
-  const t = $('[data-dtoday]', root); if (t) t.onclick = () => set(today());
+  $$('[data-dtoday]', root).forEach(t => t.onclick = () => set(today()));
+}
+
+/* Podrobnosti in obrazci: na računalniku v desni plošči pogleda Dan, sicer spodnji list. */
+function host(title, body, foot = '', kind = 'detail') {
+  const a = $('#aside');
+  if (a && wide() && S.view === 'pregled') {
+    a.innerHTML = `<div class="mh"><h2>${esc(title)}</h2><button class="ib ghost" data-x aria-label="Zapri">${ic('x')}</button></div><div class="mb">${body}</div>${foot ? `<div class="mf">${foot}</div>` : ''}`;
+    if (kind === 'form') S.aside = { kind: 'form' };
+    const close = () => { S.aside = null; S.sel = null; drawAside(); drawList(); drawPlan(); };
+    $('[data-x]', a).onclick = close; a.scrollTop = 0;
+    return { el: a, close, panel: true };
+  }
+  return modal(title, body, foot, 'sheet');
 }
 
 /* ---------------- pregled dneva ---------------- */
 async function viewDay() {
   const m = shell(), isT = S.date === today();
-  if (S.tab !== 'plan') S.tab = 'list';
-  m.innerHTML = `<div class="phead dayhead" id="dhead">${dateNavHTML(S.date)}<div class="statline" id="stat"></div><span class="grow"></span>
-      <button class="ib" id="dsearch" aria-label="Išči rezervacijo" aria-expanded="false">${ic('isci')}</button>
-      ${isT ? '<button class="btn mut" id="walkin">Posadi<span class="lg"> goste</span></button>' : ''}
-      <button class="btn primary fab mut" id="newres" aria-label="Nova rezervacija">${ic('plus')}<span class="lbl">Nova rezervacija</span></button></div>
-    <div class="dsearch" id="dsbox" hidden><input id="dq" type="search" placeholder="Ime, telefon ali koda" autocomplete="off" enterkeyhint="search"><button class="btn" id="dqx">Zapri</button></div>
+  if (!['list', 'plan', 'time'].includes(S.tab)) S.tab = 'list';
+  if (S.tab === 'time' && phoneW()) S.tab = 'plan';
+  try { S.mv = localStorage.getItem('tm_mv') === 'plan' ? 'plan' : 'grid'; } catch { S.mv = 'grid'; }
+  S.aside = null;
+  const posadi = id => isT ? `<button class="btn mut" id="${id}">${ic('stol')}Posadi</button>` : '';
+  const isci = id => `<button class="ib" id="${id}" aria-label="Išči rezervacijo" aria-expanded="false">${ic('isci')}</button>`;
+  m.innerHTML = `<div class="hd dayhd" id="dhead"><div class="top">
+      <button class="ib" data-dn="-1" aria-label="Prejšnji dan">${ic('levo')}</button>
+      <div class="ttl">${dateTitleHTML(S.date)}<div class="statline" id="stat"></div></div>
+      <button class="ib" data-dn="1" aria-label="Naslednji dan">${ic('desno')}</button>
+      ${isT ? '' : '<button class="btn sm" data-dtoday>Danes</button>'}
+      <span class="grow wideonly"></span><span class="wideonly">${isci('dsearch2')}</span><span class="wideonly">${posadi('walkin2')}</span>
+      <button class="btn primary fab mut" id="newres" aria-label="Nova rezervacija">${ic('plus')}<span class="fl">Nova rezervacija</span></button></div>
+    <div class="sub"><div class="seg" id="dtabs" role="tablist"><button data-tab="list">${ic('seznam')}Seznam</button><button data-tab="plan">${ic('mreza')}Mize</button><button data-tab="time" class="tlonly">${ic('ura')}Časovnica</button></div>
+      <span class="narrowonly">${isci('dsearch')}</span><span class="narrowonly">${posadi('walkin')}</span></div></div>
+    <div class="dsearch" id="dsbox" hidden><input id="dq" type="search" placeholder="Ime, telefon ali koda" autocomplete="off" enterkeyhint="search" aria-label="Iskanje"><button class="btn" id="dqx">Zapri</button></div>
     <div class="alert" id="stale" hidden></div>
-    <div class="seg" id="dtabs" role="tablist"><button data-tab="list">Seznam</button><button data-tab="plan">Mize</button></div>
-    <div class="day" data-tab="${S.tab}" data-pv="${S.pv}">
-      <section class="panel list pane pane-list" id="rlist" aria-label="Rezervacije dneva"></section>
-      <section class="panel pane pane-plan mize" aria-label="Mize">
-        <div class="pvbar"><span class="rseg" id="pvseg"><button data-pv="plan">Tloris</button><button data-pv="time">Časovnica</button></span>
-          <span class="grow"></span><span class="rseg pv-time-only" id="tlseg"><button data-r="1">Dan</button><button data-r="3">3 dni</button><button data-r="7">Teden</button></span>
-          <button class="btn sm pv-time-only" id="tlnow">Zdaj</button></div>
-        <div class="pv-plan"><div class="plan-wrap"><div id="plan"></div></div>
-          <div class="slider"><input type="range" id="tslider" step="15" aria-label="Čas na tlorisu"><b id="tlabel"></b>${isT ? '<button class="btn sm" id="tnow" hidden>Zdaj</button>' : ''}</div>
-          <div class="legend"><span><i></i>Prosto</span><span><i class="s-res"></i>Rezervirano</span><span><i class="s-seated"></i>Za mizo</span><span><i class="s-late"></i>Zamuja</span></div></div>
-        <div class="pv-time tl"><div class="tlrange muted small" id="tlrange"></div><div class="tlscroll" id="tlscroll"></div></div>
-      </section></div>`;
+    <div class="dwrap"><div class="dmain day" data-tab="${S.tab}">
+      <section class="view" data-v="list" id="rlist" aria-label="Rezervacije dneva"></section>
+      <section class="view" data-v="plan" aria-label="Mize">${LEGEND}
+        <div class="mtools"><span class="grow"></span><span class="rseg" id="mvseg"><button data-mv="grid">Mreža</button><button data-mv="plan">Tloris</button></span></div>
+        <div id="mgrid"></div>
+        <div id="mplan"><div class="plan-wrap"><div id="plan"></div></div>
+          <div class="slider"><input type="range" id="tslider" step="15" aria-label="Čas na tlorisu"><b id="tlabel"></b>${isT ? '<button class="btn sm" id="tnow" hidden>Zdaj</button>' : ''}</div></div></section>
+      <section class="view wide tl" data-v="time" aria-label="Časovnica">
+        <div class="mtools"><span class="rseg" id="tlseg"><button data-r="1">Dan</button><button data-r="3">3 dni</button><button data-r="7">Teden</button></span><button class="btn sm" id="tlnow">Zdaj</button><span class="tlrange muted small" id="tlrange"></span></div>
+        <div class="tlscroll" id="tlscroll"></div></section>
+    </div><aside class="aside" id="aside" aria-label="Podrobnosti"></aside></div>`;
   wireDateNav($('#dhead'), S.date, d => { S.date = d; S.minute = null; S.sel = null; viewDay(); });
-  $('#newres').onclick = () => resModal({ date: S.date, time: isT ? fromMin(Math.ceil((nowMin() + 15) / 15) * 15) : '19:00' });
-  if ($('#walkin')) $('#walkin').onclick = () => walkinModal();
+  $('#newres').onclick = () => resModal({ date: S.date, time: isT ? fromMin(Math.ceil((nowMin() + 15) / 30) * 30) : '19:00' });
+  $$('#walkin,#walkin2').forEach(b => b.onclick = () => walkinModal());
   const sb = $('#dsbox'), sq = $('#dq');
-  const openSearch = on => { sb.hidden = !on; $('#dsearch').setAttribute('aria-expanded', on); if (on) { S.tab = 'list'; syncTabs(); sq.focus(); } else { S.dq = ''; sq.value = ''; drawList(); } };
-  $('#dsearch').onclick = () => openSearch(sb.hidden);
+  const openSearch = on => { sb.hidden = !on; $$('#dsearch,#dsearch2').forEach(b => b.setAttribute('aria-expanded', on)); if (on) { S.tab = 'list'; syncTabs(); sq.focus(); } else { S.dq = ''; sq.value = ''; drawList(); } };
+  $$('#dsearch,#dsearch2').forEach(b => b.onclick = () => openSearch(sb.hidden));
   $('#dqx').onclick = () => openSearch(false);
   sq.oninput = () => { S.dq = sq.value.trim(); drawList(); };
   sq.onkeydown = e => { if (e.key === 'Escape') openSearch(false); };
   if (S.dq) { sb.hidden = false; sq.value = S.dq; }
-  $$('#dtabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; syncTabs(); if (S.tab === 'plan' && S.day) { drawPlan(); if (S.pv === 'time') drawTimeline(); } });
-  $$('#pvseg button').forEach(b => b.onclick = () => { S.pv = b.dataset.pv; try { localStorage.setItem('tm_pv', S.pv); } catch { } syncTabs(); if (S.pv === 'time') { S.tlFresh = true; drawTimeline(); } else drawPlan(); });
+  $$('#dtabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; syncTabs(); if (S.tab === 'plan') drawPlan(); if (S.tab === 'time') { S.tlFresh = true; drawTimeline(); } });
+  $$('#mvseg button').forEach(b => b.onclick = () => { S.mv = b.dataset.mv; try { localStorage.setItem('tm_mv', S.mv); } catch { } syncTabs(); drawPlan(); });
   $$('#tlseg button').forEach(b => b.onclick = () => { S.tlDays = +b.dataset.r; S.tlFresh = true; try { localStorage.setItem('tm_tl', S.tlDays); } catch { } loadTimeline(); });
   $('#tlnow').onclick = () => { const sc = $('#tlscroll'); if (sc && S.tlNowX != null) sc.scrollTo({ left: Math.max(0, S.tlNowX - sc.clientWidth * .3), behavior: 'smooth' }); };
   S.tlFresh = true;
   syncTabs();
-  // Tloris in časovnica se prilagodita širini, ko se spremeni (vrtenje tablice, zavihek).
   if (window.ResizeObserver) {
     let lastW = 0;
-    new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w && w !== lastW) { lastW = w; if (S.day && S.view === 'pregled') drawPlan(); } }).observe($('#plan'));
+    new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w && w !== lastW) { lastW = w; if (S.day && S.view === 'pregled' && S.mv === 'plan') drawPlan(); } }).observe($('#mplan'));
     let lastT = 0;
     new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w && w !== lastT) { lastT = w; if (S.tl && S.view === 'pregled') drawTimeline(); } }).observe($('#tlscroll'));
   }
@@ -376,51 +419,63 @@ async function viewDay() {
 }
 function syncTabs() {
   const d = $('.day'); if (!d) return;
-  d.setAttribute('data-tab', S.tab); d.setAttribute('data-pv', S.pv);
+  d.setAttribute('data-tab', S.tab);
   $$('#dtabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === S.tab); b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
-  $$('#pvseg button').forEach(b => b.classList.toggle('on', b.dataset.pv === S.pv));
+  const mv = phoneW() ? 'grid' : S.mv;
+  $$('#mvseg button').forEach(b => b.classList.toggle('on', b.dataset.mv === mv));
+  if ($('#mgrid')) { $('#mgrid').hidden = mv !== 'grid'; $('#mplan').hidden = mv !== 'plan'; }
 }
-/* Gost brez rezervacije: število oseb, miza (najboljša prosta je izbrana takoj), začetek je zdaj,
-   status takoj "Za mizo". Zasedene mize se ne prikažejo, ker jih ni mogoče izbrati. */
+/* Desna plošča: prevzemi dneva, dokler ni izbrana rezervacija ali miza. */
+function drawAside() {
+  const a = $('#aside'); if (!a || !S.day || !wide()) return;
+  if (S.aside?.kind === 'form') return; // ne prepiši obrazca, v katerega nekdo piše
+  if (S.aside?.kind === 'res') { const r = S.day.reservations.find(x => x.id === S.aside.id); if (r) return resDetail(r); }
+  if (S.aside?.kind === 'tbl') { const t = S.day.tables.find(x => +x.id === +S.aside.id); if (t) return tableTap(t.id); }
+  S.aside = null;
+  const now = new Date(), past = S.date < today();
+  const os = S.day.orders.map(o => S.opend[o.id] ? { ...o, status: S.opend[o.id].status } : o).filter(o => !['picked_up', 'cancelled'].includes(o.status));
+  a.innerHTML = `<div class="mh"><h2>Prevzemi</h2><span class="count">${os.length}</span></div><div class="mb">${os.map(o => ocardHTML(o, now, past)).join('') || '<p class="mu">Ni odprtih prevzemov.</p>'}</div>`;
+  wireOrders(a, os, () => loadDay());
+}
+/* Posadi brez rezervacije: število oseb, proste mize, ki ustrezajo (najboljša izbrana), začetek zdaj. */
 function walkinModal(pre = null) {
   if (!S.day || S.day.date !== today()) return toast('Goste brez rezervacije posadiš samo za danes.', true);
   const nm = nowMin();
   let party = 2, pick = pre, auto = !pre;
-  const md = modal('Posadi goste', `
-    <div><div class="flbl">Število oseb</div><div class="pgrid" id="wparty">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-p="${n}">${n}</button>`).join('')}<input type="number" min="1" inputmode="numeric" id="wmore" placeholder="več" aria-label="Več kot 8 oseb"></div></div>
-    <div><div class="flbl">Miza</div><div class="wgrid" id="wgrid"></div><p class="small muted" id="whid"></p></div>
-    <div class="avail" id="wavail" hidden></div>
-    <label>Ime (neobvezno)<input name="name" autocomplete="off"></label>`,
-    `<button class="btn primary mut grow" data-save disabled>Posadi</button>`);
+  const h = host('Posadi brez rezervacije', `
+    <div><div class="flbl">Koliko oseb?</div><div class="chips" id="wparty">${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip" data-p="${n}" style="min-width:52px">${n}</button>`).join('')}<button type="button" class="chip" data-p="7" style="min-width:52px">7+</button></div>
+      <div class="frow" id="wmorebox" hidden style="margin-top:8px"><label class="grow">Število oseb<input type="number" min="7" inputmode="numeric" id="wmore" value="7"></label></div></div>
+    <div><div class="flbl" id="wlbl"></div><div class="zone" id="wgrid"></div><p class="hint" id="whint"></p></div>
+    <label>Ime (neobvezno)<input name="name" autocomplete="off" placeholder="Npr. Gregor"></label>`,
+    `<button class="btn primary lg mut" data-save disabled>Posadi</button>`, 'form');
+  const el = h.el;
   const draw = () => {
-    const info = S.day.tables.map(t => { const st = tableState(t, nm); return { t, st, busy: ['res', 'seated'].includes(st.cls.split(' ')[0]), fits: party <= +t.max_seats }; });
+    const info = S.day.tables.filter(t => +t.reservable).map(t => { const st = tableState(t, nm); return { t, st, busy: ['res', 'seated'].includes(st.cls.split(' ')[0]), fits: party <= +t.max_seats }; });
     const free = info.filter(i => !i.busy);
-    const best = free.filter(i => i.fits && i.st.cls !== 'soon').sort((a, b) => a.t.max_seats - b.t.max_seats)[0]
-      || free.filter(i => i.fits).sort((a, b) => a.t.max_seats - b.t.max_seats)[0];
+    const fit = free.filter(i => i.fits);
+    const best = fit.filter(i => i.st.cls !== 'soon').sort((a, b) => a.t.max_seats - b.t.max_seats)[0] || fit.sort((a, b) => a.t.max_seats - b.t.max_seats)[0];
     if (auto) pick = best ? best.t.id : null;
-    free.sort((a, b) => (!a.fits - !b.fits) || (a.st.cls === 'soon') - (b.st.cls === 'soon') || String(a.t.name).localeCompare(String(b.t.name), 'sl', { numeric: true }));
-    $('#wgrid', md.el).innerHTML = free.map(({ t, st, fits }) => `<button type="button" class="chip ${+pick === +t.id ? 'sel' : ''} ${st.cls === 'soon' ? 'soon' : ''} ${fits ? '' : 'small-t'}" data-t="${t.id}" aria-pressed="${+pick === +t.id}"><b>${esc(t.name)}</b><span class="sub">${st.next ? 'prosta do ' + timeOf(st.next.start_at) : 'prosta'}</span><i>${best && best.t === t ? 'predlog · ' : ''}${t.min_seats}–${t.max_seats} os.${fits ? '' : ' · premajhna'}</i></button>`).join('') || '<p class="muted">Zdaj ni proste mize.</p>';
+    const show = (fit.length ? fit : free).sort((a, b) => String(a.t.name).localeCompare(String(b.t.name), 'sl', { numeric: true }));
+    $('#wlbl', el).textContent = fit.length ? `Proste mize za ${plOseba(party)}` : `Ni proste mize za ${plOseba(party)}. Proste manjše mize:`;
+    $('#wgrid', el).innerHTML = show.map(({ t, st, fits }) => `<button type="button" class="mt ${+pick === +t.id ? 'pick' : ''} ${st.cls === 'soon' ? 'soon' : ''}" data-t="${t.id}" aria-pressed="${+pick === +t.id}"><span class="no">${esc(t.name)}</span><span class="st">${st.next ? 'do ' + timeOf(st.next.start_at) : 'Prosto'}</span><span class="cap">${t.min_seats}–${t.max_seats} os.${fits ? '' : ' · premajhna'}${best && best.t === t ? ' · predlog' : ''}</span></button>`).join('') || '<p class="mu">Zdaj ni proste mize.</p>';
+    const it = info.find(i => +i.t.id === +pick);
     const busyN = info.length - free.length;
-    $('#whid', md.el).textContent = busyN ? `${busyN} zasedenih miz ni prikazanih.` : '';
-    $$('#wparty [data-p]', md.el).forEach(b => b.classList.toggle('on', +b.dataset.p === party && !$('#wmore', md.el).value));
-    $$('#wgrid [data-t]', md.el).forEach(b => b.onclick = () => { pick = +b.dataset.t; auto = false; draw(); });
-    const it = info.find(i => +i.t.id === +pick), box = $('#wavail', md.el), btn = $('[data-save]', md.el);
-    box.hidden = true;
-    if (it && !it.fits) { box.hidden = false; box.className = 'avail no'; box.textContent = `Miza ${it.t.name} ima največ ${it.t.max_seats} mest, gostov je ${party}.`; }
-    else if (it && it.st.next) { box.hidden = false; box.className = 'avail'; box.textContent = `Rezervacija ob ${timeOf(it.st.next.start_at)} (${it.st.next.name}): gostje morajo oditi do takrat.`; }
-    btn.disabled = !it; btn.textContent = it ? `Posadi za mizo ${it.t.name}` : 'Izberi mizo';
+    $('#whint', el).textContent = it && it.st.next ? `Miza ${it.t.name} je prosta do ${timeOf(it.st.next.start_at)} (rezervacija ${it.st.next.name}).` : busyN ? `${busyN} zasedenih miz ni prikazanih.` : '';
+    $$('#wparty [data-p]', el).forEach(b => b.classList.toggle('on', +b.dataset.p === Math.min(party, 7)));
+    $$('#wgrid [data-t]', el).forEach(b => b.onclick = () => { pick = +b.dataset.t; auto = false; draw(); });
+    const btn = $('[data-save]', el); btn.disabled = !it; btn.textContent = it ? `Posadi za mizo ${it.t.name}` : 'Izberi mizo';
   };
-  $$('#wparty [data-p]', md.el).forEach(b => b.onclick = () => { party = +b.dataset.p; $('#wmore', md.el).value = ''; draw(); });
-  $('#wmore', md.el).oninput = e => { if (+e.target.value > 0) { party = +e.target.value; draw(); } };
+  $$('#wparty [data-p]', el).forEach(b => b.onclick = () => { party = +b.dataset.p; $('#wmorebox', el).hidden = party < 7; if (party >= 7) party = Math.max(7, +$('#wmore', el).value || 7); draw(); });
+  $('#wmore', el).oninput = e => { if (+e.target.value > 0) { party = +e.target.value; draw(); } };
   draw();
-  $('[data-save]', md.el).onclick = async () => {
+  $('[data-save]', el).onclick = async () => {
     if (!pick) return;
-    const btn = $('[data-save]', md.el); btn.disabled = true;
+    const btn = $('[data-save]', el); btn.disabled = true;
     try {
-      const r = await api('reservations/create', { date: today(), time: fromMin(nowMin()), party_size: party, name: $('[name=name]', md.el).value.trim() || 'Gost brez rezervacije', notes: 'Brez rezervacije', table_ids: [pick] });
+      const r = await api('reservations/create', { date: today(), time: fromMin(nowMin()), party_size: party, name: $('[name=name]', el).value.trim() || 'Gost brez rezervacije', notes: 'Brez rezervacije', table_ids: [pick] });
       await api('reservations/status', { id: r.reservation.id, status: 'seated' });
       const t = S.day.tables.find(x => +x.id === +pick);
-      md.close();
+      h.close();
       toast(`Gostje za mizo ${t ? t.name : ''}`, false, async () => { try { await api('reservations/status', { id: r.reservation.id, status: 'cancelled' }); toast('Razveljavljeno'); refreshCurrent(); } catch (e) { toast(e.message, true); } });
       refreshCurrent();
     } catch (e) { btn.disabled = false; toast(e.message, true); }
@@ -443,43 +498,54 @@ async function loadDay() {
   sl.oninput = e => { S.minute = +e.target.value; syncNow(); drawPlan(); };
   if (tn) tn.onclick = () => { S.minute = nowSlot(); sl.value = S.minute; syncNow(); drawPlan(); };
   syncNow();
-  drawPlan(); drawList(); loadTimeline();
+  drawPlan(); drawList(); drawAside(); loadTimeline();
 }
 function drawPlan() {
-  if (!$('#plan') || !S.day) return;
-  const tables = S.day.tables, [w, h] = planSize(tables);
+  if (!$('#mgrid') || !S.day) return;
+  const tables = S.day.tables, sel = S.sel ? S.day.reservations.find(r => r.id === S.sel)?.tables.map(t => +t.id) || [] : [];
+  const selT = S.aside?.kind === 'tbl' ? +S.aside.id : null;
+  // mreža po conah (privzeto, na telefonu vedno)
+  const zs = S.me.settings.zones || [], byZone = new Map();
+  sortedTables(tables).forEach(t => { const z = t.zone || 'Brez cone'; if (!byZone.has(z)) byZone.set(z, []); byZone.get(z).push(t); });
+  const zname = z => z === 'Notri' ? 'Notranjost' : z;
+  $('#mgrid').innerHTML = [...byZone].map(([z, ts]) => `<div class="sec"><span class="lbl">${esc(zname(z))}</span></div><div class="zone">${ts.map(t => {
+    const s = tileState(t, S.minute), on = sel.includes(+t.id) || selT === +t.id;
+    return `<button class="mt ${s.cls} ${on ? 'sel' : ''}" data-tid="${t.id}" aria-label="Miza ${esc(t.name)}, ${esc(s.st)}"><span class="no">${esc(t.name)}</span><span class="st">${esc(s.st)}</span><span class="cap">${t.min_seats}–${t.max_seats} os.</span></button>`;
+  }).join('')}</div>`).join('') + (zs.length ? '' : '');
+  $$('#mgrid [data-tid]').forEach(el => el.onclick = () => tableTap(el.dataset.tid));
+  // tloris (prostorska postavitev iz urejevalnika), od 700 px
+  if (S.mv !== 'plan' || phoneW()) return;
+  const [w, h] = planSize(tables);
   $('#tlabel').textContent = fromMin(S.minute);
-  const highlight = S.sel ? S.day.reservations.find(r => r.id === S.sel)?.tables.map(t => +t.id) || [] : [];
-  // Tloris se prilagodi širini (najmanj 50 %), da ni vodoravnega drsenja.
   const avail = $('#plan').clientWidth, s = avail > 0 ? Math.max(.5, Math.min(1, avail / w)) : 1;
-  const grid = [...tables].sort((a, b) => String(a.name).localeCompare(String(b.name), 'sl', { numeric: true }));
   $('#plan').innerHTML = `<div class="plan-fit" style="width:${Math.round(w * s)}px;height:${Math.round(h * s)}px"><div class="plan" style="width:${w}px;height:${h}px;transform:scale(${s})">${tables.map(t => {
     const st = tableState(t, S.minute);
-    return tableHTML(t, st.cls + (highlight.includes(+t.id) ? ' sel' : ''), st.sub);
-  }).join('')}</div></div>
-    <div class="tgrid">${grid.map(t => {
-      const st = tableState(t, S.minute), off = !+t.reservable;
-      return `<button class="chip ${off ? 'off' : st.cls} ${highlight.includes(+t.id) ? 'sel' : ''}" data-tid="${t.id}"><b>${esc(t.name)}</b><span class="sub">${off ? 'ni za rezervacije' : st.sub || 'prosta'}</span><i>${t.min_seats}–${t.max_seats} os.</i></button>`;
-    }).join('')}</div>`;
+    return tableHTML(t, st.cls + (sel.includes(+t.id) || selT === +t.id ? ' sel' : ''), st.sub);
+  }).join('')}</div></div>`;
   $$('#plan [data-tid]').forEach(el => el.onclick = () => tableTap(el.dataset.tid));
 }
-/* Tap na mizo: kaj je na njej ob izbranem času in kaj pride naslednje.
-   Prosta miza ponudi "Posadi goste tu" (danes) in novo rezervacijo zanjo. */
+/* Miza: kdo je za njo zdaj in kdo pride še danes; dejanja za to mizo. */
 function tableTap(tid) {
   const t = S.day.tables.find(x => +x.id === +tid); if (!t) return;
   const isT = S.date === today(), nm = isT ? nowMin() : null, st = tableState(t, S.minute);
   const rs = S.day.reservations.filter(r => ['confirmed', 'seated'].includes(r.status) && r.tables.some(x => +x.id === +t.id)).sort((a, b) => a.start_at.localeCompare(b.start_at));
   const cur = st.res, ahead = rs.filter(r => r !== cur && minOf(r.start_at, S.date) > S.minute);
   const atNow = isT && Math.abs(S.minute - nm) <= 15;
-  const head = cur ? '' : `<p class="tstate"><b>Prosta</b> ${ahead.length ? `do ${timeOf(ahead[0].start_at)}` : 'do konca dneva'}${atNow ? '' : ` <span class="muted">(ob ${fromMin(S.minute)})</span>`}</p>`;
-  const body = `${t.features ? `<p class="muted small">${esc(t.features)}</p>` : ''}${head}
-    ${cur ? `<div class="flbl">${cur.status === 'seated' ? 'Za mizo' : 'Rezervacija'}</div><div class="rl-box" data-l="cur">${resRow(cur, { nm, act: isT })}</div>` : ''}
-    ${ahead.length ? `<div class="flbl">Kasneje</div><div class="rl-box" data-l="next">${ahead.slice(0, 4).map(r => resRow(r, { nm, act: false })).join('')}</div>` : ''}`;
-  const foot = `${!cur && isT && atNow && +t.reservable ? '<button class="btn primary mut" data-walk>Posadi goste tu</button>' : ''}<button class="btn mut" data-new>Nova rezervacija za to mizo</button>`;
-  const md = modal(`Miza ${t.name} · ${t.min_seats}–${t.max_seats} oseb`, body, foot, 'sheet');
-  wireRows(md.el, rs, () => md.close());
-  const w = $('[data-walk]', md.el); if (w) w.onclick = () => walkinModal(+t.id);
-  $('[data-new]', md.el).onclick = () => resModal({ date: S.date, time: fromMin(Math.max(S.minute, isT ? Math.ceil(nm / 15) * 15 : 0)), party_size: Math.min(2, t.max_seats), table_ids: [t.id], zone_pref: t.zone });
+  const body = `<p class="mu">${t.min_seats}–${t.max_seats} os.${t.features ? ' · ' + esc(t.features) : ''}</p>
+    ${cur ? `<div class="rl-box">${resRow(cur, { nm, act: isT })}</div>` : `<p><b>Prosto</b> ${ahead.length ? `do ${timeOf(ahead[0].start_at)}` : 'do konca dneva'}${atNow ? '' : ` <span class="mu">(ob ${fromMin(S.minute)})</span>`}</p>`}
+    <div><div class="lbl">Še ${isT ? 'danes' : 'ta dan'}</div>${ahead.length ? `<div class="rl-box">${ahead.slice(0, 5).map(r => resRow(r, { nm, act: false })).join('')}</div>` : '<p class="mu">Ni drugih rezervacij.</p>'}</div>`;
+  let foot = '';
+  if (cur && cur.status === 'confirmed' && isT) foot += `<button class="btn primary lg mut" data-a="seated">Posadi: ${esc(cur.name)}</button>${cur.phone ? `<a class="btn lg" href="${telHref(cur.phone)}">${ic('telefon')}Pokliči</a>` : ''}<button class="btn dng lg mut" data-a="no_show">Ni prišel</button>`;
+  else if (cur && cur.status === 'seated' && isT) foot += `<button class="btn lg mut" data-a="completed">Odšli</button>`;
+  else if (!cur && isT && atNow && +t.reservable) foot += `<button class="btn primary lg mut" data-walk>Posadi goste tu</button>`;
+  foot += `<button class="btn lg mut" data-new>Nova rezervacija za to mizo</button>`;
+  const zone = t.zone === 'Notri' ? 'Notranjost' : t.zone;
+  const h = host(`Miza ${t.name}${zone ? ' · ' + zone : ''}`, body, foot);
+  if (h.panel) { S.aside = { kind: 'tbl', id: +t.id }; drawPlan(); }
+  wireRows(h.el, rs, () => { if (!h.panel) h.close(); });
+  $$('[data-a]', h.el).forEach(b => b.onclick = () => { if (!h.panel) h.close(); setResStatus(cur, b.dataset.a); });
+  const w = $('[data-walk]', h.el); if (w) w.onclick = () => walkinModal(+t.id);
+  $('[data-new]', h.el).onclick = () => resModal({ date: S.date, time: fromMin(Math.max(S.minute, isT ? Math.ceil(nm / 30) * 30 : 0)), party_size: Math.min(2, t.max_seats), table_ids: [t.id], zone_pref: t.zone });
 }
 /* Samodejno osveževanje pregleda dneva.
    Rezervacijo, ki jo Tatjana naredi med klicem, mora osebje videti brez
@@ -502,7 +568,7 @@ function startDayPoll() {
       if (S.view !== 'pregled' || d.date !== S.date) return;
       markSeen(d.reservations);
       S.day = d; S.dayAt = d._iz ? new Date(d._iz) : new Date();
-      drawPlan(); drawList(); loadTimeline(); drawStale(!!d._iz);
+      drawPlan(); drawList(); drawAside(); loadTimeline(); drawStale(!!d._iz);
     } catch (e) { if (e.message !== 'unauth') drawStale(true); }
   }, 20000);
 }
@@ -609,28 +675,27 @@ function drawTimeline() {
 }
 
 /* ---------------- vrstica rezervacije (Dan, Rezervacije, miza) ----------------
-   Ura, ime, osebe, miza; pod tem ena siva vrstica (zamuda, opomba); desno eno
-   glavno dejanje. Vse ostalo (telefon, koda, vir, uredi, prekliči) je v podrobnostih. */
+   Ura | ime + "3 os. · miza 6 · Zamuja 40 min" | eno dejanje. Vse ostalo je v podrobnostih. */
 const DONE = ['completed', 'no_show', 'cancelled'];
+const DONE_LBL = { completed: 'Odšli', no_show: 'Ni prišel', cancelled: 'Preklicano' };
 function mainAct(r, nm) {
   if (nm == null) return null;
-  // Zelen je samo gumb za goste, ki pridejo v naslednji uri ali zamujajo; kasnejši so tihi.
-  if (r.status === 'confirmed') { const l = lateMin(r, nm); return l >= 30 ? ['no_show', 'Ni prišel', 'warn'] : ['seated', 'Prišli', l >= -60 ? 'primary' : '']; }
-  if (r.status === 'seated') return ['completed', 'Odšli', ''];
+  // Po 30 min brez prihoda je glavno dejanje "Ni prišel" (rdeča obroba); miza se sicer drži do konca termina.
+  if (r.status === 'confirmed') return lateMin(r, nm) >= 30 ? ['no_show', 'Ni prišel', 'dng'] : ['seated', 'Prišli', ''];
+  if (r.status === 'seated') return ['completed', 'Odšli', 'ghost'];
   return null;
 }
-function resRow(r, { nm = null, act = true, status = false } = {}) {
-  const late = lateMin(r, nm), a = act ? mainAct(r, nm) : null, meta = [];
-  if (r.tables.length) meta.push(`<span class="tno">miza <b>${esc(fullTables(r))}</b></span>`);
-  if (late > 10) meta.push(`<span class="late-tag">zamuja ${late} min</span>`);
-  if (status && r.status !== 'confirmed') meta.push(`<span class="st ${r.status}">${ST_RES[r.status]}</span>`);
-  if (r.notes) meta.push(`<span class="note">${esc(r.notes)}</span>`);
-  const call = late > 10 && r.phone ? `<a class="ib call" href="${telHref(r.phone)}" aria-label="Pokliči: ${esc(r.name)}">${ic('telefon')}</a>` : '';
+function resRow(r, { nm = null, act = true, status = false, chev = false } = {}) {
+  const late = lateMin(r, nm), a = act ? mainAct(r, nm) : null, meta = [`${r.party_size} os.`];
+  meta.push(r.tables.length ? `miza ${esc(fullTables(r))}` : 'brez mize');
+  if (late > 10) meta.push(`<span class="tag wn">Zamuja ${late} min</span>`);
+  if (status && r.status === 'seated') meta.push('za mizo');
+  const time = DONE.includes(r.status) ? `<div class="rtime off">${DONE_LBL[r.status]}</div>` : r.status === 'seated' && nm != null ? '<div class="rtime off">Pri mizi</div>' : `<div class="rtime">${timeOf(r.start_at)}</div>`;
   return `<div class="ritem ${r.status}${late > 10 ? ' late' : ''}${S.sel === r.id ? ' sel' : ''}" data-rid="${r.id}" tabindex="0" role="button" aria-label="${esc(timeOf(r.start_at) + ' ' + r.name + ', ' + r.party_size + ' oseb')}">
-    <div class="rtime">${timeOf(r.start_at)}</div>
-    <div class="rmain"><div class="rl1"><span class="rname">${esc(r.name)}</span><span class="rparty">${r.party_size}<small> os.</small></span>${isNew(r) ? '<span class="newtag">Novo</span>' : ''}</div>
-      ${meta.length ? `<div class="rl2">${meta.join('')}</div>` : ''}</div>
-    ${call || a ? `<div class="ract">${call}${a ? `<button class="btn ${a[2]} mut" data-act="${a[0]}">${a[1]}</button>` : ''}</div>` : ''}
+    ${time}
+    <div class="rmain"><div class="rname">${esc(r.name)}${isNew(r) ? '<span class="newtag">Novo</span>' : ''}</div>
+      <div class="rmeta">${meta.join(' · ')}</div>${r.notes ? `<div class="rmeta note">${esc(r.notes)}</div>` : ''}</div>
+    ${a ? `<div class="ract"><button class="btn ${a[2]} mut" data-act="${a[0]}">${a[1]}</button></div>` : chev ? `<span class="chev">${ic('desno')}</span>` : ''}
   </div>`;
 }
 /* Tap na vrstico odpre podrobnosti; gumb v vrstici izvede glavno dejanje. */
@@ -655,13 +720,12 @@ function matchRes(r, q) {
   const d = telCore(q);
   return norm(r.name).includes(norm(q)) || (d.length >= 3 && telCore(r.phone).includes(d)) || String(r.code || '').toUpperCase() === q.toUpperCase();
 }
-/* Seznam dneva je razdeljen po tem, kaj mora natakar narediti zdaj (danes):
-   zamuja, prihaja v 60 min, za mizo, kasneje; zaključeno je zloženo. */
+/* Seznam dneva po tem, kaj je treba narediti zdaj: zamuja, prihaja v naslednji uri,
+   za mizo, kasneje; zaključeno je zloženo. */
 function drawList() {
   if (!$('#rlist') || !S.day) return;
   const rs = [...S.day.reservations].sort((a, b) => a.start_at.localeCompare(b.start_at));
   const active = rs.filter(r => ['confirmed', 'seated'].includes(r.status));
-  const guests = active.reduce((s, r) => s + r.party_size, 0);
   const isToday = S.date === today(), nm = isToday ? nowMin() : null;
   const g = { late: [], soon: [], seated: [], later: [], done: [] };
   rs.forEach(r => {
@@ -671,38 +735,40 @@ function drawList() {
     const d = minOf(r.start_at, S.date) - nm;
     (d < -10 ? g.late : d <= 60 ? g.soon : g.later).push(r);
   });
-  const sec = (t, n, cls = '') => `<div class="sec ${cls}"><span>${t}</span><span class="n">${n}</span></div>`;
+  const sec = (t, n, cls = '') => `<div class="sec ${cls}"><span class="lbl">${t}</span><span class="count">${n}</span></div>`;
   const rows = l => l.map(r => resRow(r, { nm })).join('');
   let h = '';
   if (S.dq) {
     const hits = rs.filter(r => matchRes(r, S.dq));
-    h = sec('Zadetki', hits.length) + (hits.length ? hits.map(r => resRow(r, { nm, status: true })).join('') : `<div class="quiet">Za »${esc(S.dq)}« na ta dan ni rezervacije.</div>`);
+    h = sec('Zadetki', hits.length) + (hits.length ? hits.map(r => resRow(r, { nm, status: true })).join('') : `<p class="quiet">Za »${esc(S.dq)}« na ta dan ni rezervacije.</p>`);
   } else {
     if (g.late.length) h += sec('Zamuja', g.late.length, 'bad') + rows(g.late);
-    if (isToday) h += sec('Prihaja v 60 min', g.soon.length) + (g.soon.length ? rows(g.soon) : '<div class="quiet">Naslednjih 60 minut ni prihodov.</div>');
+    if (isToday) h += sec('Prihaja v naslednji uri', g.soon.length) + (g.soon.length ? rows(g.soon) : '<p class="quiet">V naslednji uri ni prihodov.</p>');
     if (g.seated.length) h += sec('Za mizo', g.seated.length) + rows(g.seated);
     if (g.later.length) h += sec(isToday ? 'Kasneje' : 'Rezervacije', g.later.length) + rows(g.later);
     if (!active.length && !g.done.length) h = `<div class="empty"><p>Ta dan ni rezervacij.</p><button class="btn primary mut" data-new>Nova rezervacija</button></div>`;
-    if (g.done.length) h += `<details class="done" ${S.doneOpen ? 'open' : ''}><summary class="sec"><span>Zaključeno in preklicano</span><span class="n">${g.done.length}</span></summary>${g.done.map(r => resRow(r, { nm, status: true })).join('')}</details>`;
+    if (g.done.length) h += `<details class="done" ${S.doneOpen ? 'open' : ''}><summary class="sec"><span class="lbl">Zaključeno</span><span class="count">${g.done.length}</span><span class="tog"></span></summary>${g.done.map(r => resRow(r, { nm })).join('')}</details>`;
   }
   $('#rlist').innerHTML = h;
-  $('#stat').innerHTML = active.length ? `<b>${active.length}</b> rez. · <b>${guests}</b> gostov${isToday && g.seated.length ? ` · <b>${g.seated.length}</b> za mizo` : ''}` : '';
+  const ords = S.day.orders.filter(o => o.status !== 'cancelled').length;
+  $('#stat').innerHTML = `${plRez(active.length)}${ords ? `<span class="wl"> · ${pl(ords, ['prevzem', 'prevzema', 'prevzemi', 'prevzemov'])}</span>` : ''}`;
   $('#rlist details.done')?.addEventListener('toggle', e => { S.doneOpen = e.target.open; });
   $('#rlist [data-new]')?.addEventListener('click', () => $('#newres').click());
   wireRows($('#rlist'), rs);
 }
 function scrollToRes(id) { const el = $(`.ritem[data-rid="${id}"]`); el && el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-/* Sprememba stanja brez potrditvenega okna: obvestilo z "Razveljavi".
+/* Sprememba stanja brez potrditvenega okna: sporočilo z "Razveljavi".
    "Odšli" na strežniku skrajša konec na zdaj; razveljavitev vrne prvotno trajanje na isti mizi. */
 async function setResStatus(r, status) {
   const prev = r.status, tids = r.tables.map(t => +t.id);
   const dur = Math.round((new Date(r.end_at.replace(' ', 'T')) - new Date(r.start_at.replace(' ', 'T'))) / 60000);
-  const lbl = { seated: 'Prišli', completed: 'Odšli', no_show: 'Ni prišel', cancelled: 'Preklicano', confirmed: 'Obnovljeno' }[status] || ST_RES[status];
+  const lbl = { seated: `${r.name}: prišli`, completed: `${r.name}: odšli`, no_show: `${r.name} označen kot »Ni prišel«.`, cancelled: `Rezervacija ${r.name} preklicana.`, confirmed: `Rezervacija ${r.name} obnovljena.` }[status];
   try {
     await api('reservations/status', { id: r.id, status });
     markOpened(r.id);
+    if (S.aside?.kind === 'res' && S.aside.id === r.id && ['completed', 'no_show', 'cancelled'].includes(status)) S.aside = null;
     refreshCurrent();
-    toast(`${lbl}: ${r.name}`, false, async () => {
+    toast(lbl, false, async () => {
       try {
         await api('reservations/status', { id: r.id, status: prev });
         if (status === 'completed' && tids.length) await api('reservations/update', { id: r.id, table_ids: tids, duration_minutes: dur });
@@ -717,29 +783,31 @@ function refreshCurrent() { if (S.view === 'pregled') loadDay(); else if (S.view
 function resDetail(r) {
   markOpened(r.id);
   const date = r.start_at.slice(0, 10), isT = date === today(), nm = isT ? nowMin() : null, late = lateMin(r, nm);
-  const live = ['confirmed', 'seated'].includes(r.status), a = mainAct(r, nm), acts = [];
-  if (a) acts.push([a[0], a[1], a[2] || 'primary']);
-  if (r.status === 'confirmed' && isT) acts.push(a && a[0] === 'no_show' ? ['seated', 'Prišli', ''] : ['no_show', 'Ni prišel', '']);
-  if (DONE.includes(r.status)) acts.push(['confirmed', 'Obnovi', '']);
-  const body = `<p class="dsum"><b>${timeOf(r.start_at)}</b> · ${esc(dateLabel(date))} · ${r.party_size} os.${r.tables.length ? ' · miza ' + esc(fullTables(r)) : ''}</p>
-    ${late > 10 ? `<p class="late-tag">Zamuja ${late} min</p>` : ''}${r.status !== 'confirmed' ? `<p><span class="st ${r.status}">${ST_RES[r.status]}</span></p>` : ''}
-    <dl class="kv">${r.notes ? `<dt>Opomba</dt><dd class="note">${esc(r.notes)}</dd>` : ''}
-      ${r.phone ? `<dt>Telefon</dt><dd><a href="${telHref(r.phone)}">${esc(fmtTel(r.phone))}</a></dd>` : ''}
-      ${r.email ? `<dt>E-pošta</dt><dd>${esc(r.email)}</dd>` : ''}
-      <dt>Čas</dt><dd class="mono">${timeOf(r.start_at)}–${timeOf(r.end_at)}</dd>
-      <dt>Vir</dt><dd>${esc(SRC[r.source] || r.source)} · koda <span class="mono">${esc(r.code)}</span></dd></dl>`;
-  const foot = acts.map(([k, l, c]) => `<button class="btn ${c} mut" data-act="${k}">${l}</button>`).join('')
-    + (r.phone ? `<a class="btn" href="${telHref(r.phone)}">Pokliči</a>` : '')
-    + (live ? '<button class="btn mut" data-edit>Uredi</button><button class="btn ghost danger mut" data-cancel>Prekliči rezervacijo</button>' : '');
-  const md = modal(r.name, body, foot, 'sheet');
-  $$('[data-act]', md.el).forEach(b => b.onclick = () => { md.close(); setResStatus(r, b.dataset.act); });
-  const ed = $('[data-edit]', md.el); if (ed) ed.onclick = async () => { await ensureTables(); resModal(r); };
-  const ca = $('[data-cancel]', md.el); if (ca) ca.onclick = () => { md.close(); setResStatus(r, 'cancelled'); };
+  const live = ['confirmed', 'seated'].includes(r.status);
+  const zone = r.tables[0]?.zone === 'Notri' ? 'Notranjost' : r.tables[0]?.zone;
+  const kv = (k, v, cls = '') => `<div class="kv ${cls}"><span>${k}</span><b>${v}</b></div>`;
+  const body = `<div class="dhead"><div class="h2">${esc(r.name)}</div><div class="mu">${esc(dayWord(date))} ob ${timeOf(r.start_at)}${late > 10 ? ` · <span class="tag wn">Zamuja ${late} min</span>` : ''}${r.status !== 'confirmed' ? ` · <b>${ST_RES[r.status]}</b>` : ''}</div></div>
+    <div>${kv('Osebe', r.party_size)}${kv('Miza', r.tables.length ? esc(fullTables(r)) + (zone ? ' · ' + esc(zone) : '') : 'brez mize')}
+      ${r.phone ? kv('Telefon', `<a href="${telHref(r.phone)}">${esc(fmtTel(r.phone))}</a>`) : ''}
+      ${r.notes ? kv('Opomba', esc(r.notes), 'note') : ''}${r.email ? kv('E-pošta', esc(r.email)) : ''}
+      ${kv('Čas', `${timeOf(r.start_at)}–${timeOf(r.end_at)}`)}${kv('Vir', `${esc(SRC[r.source] || r.source)} · koda ${esc(r.code)}`)}</div>`;
+  let foot = '';
+  if (r.status === 'confirmed' && isT) foot += `<button class="btn primary lg mut" data-act="seated">Prišli</button>`;
+  if (r.status === 'seated') foot += `<button class="btn primary lg mut" data-act="completed">Odšli</button>`;
+  if (DONE.includes(r.status)) foot += `<button class="btn primary lg mut" data-act="confirmed">Obnovi</button>`;
+  foot += `<div class="pair">${r.phone ? `<a class="btn lg" href="${telHref(r.phone)}">${ic('telefon')}Pokliči</a>` : ''}${live ? `<button class="btn lg mut" data-edit>${ic('uredi')}Uredi</button>` : ''}</div>`;
+  if (r.status === 'confirmed' && isT) foot += `<button class="btn ghost danger mut" data-act="no_show">Ni prišel</button>`;
+  if (live) foot += `<button class="btn ghost danger mut" data-cancel>Prekliči rezervacijo</button>`;
+  const h = host('Rezervacija', body, foot);
+  if (h.panel) S.aside = { kind: 'res', id: r.id };
+  $$('[data-act]', h.el).forEach(b => b.onclick = () => { if (!h.panel) h.close(); setResStatus(r, b.dataset.act); });
+  const ed = $('[data-edit]', h.el); if (ed) ed.onclick = async () => { await ensureTables(); resModal(r); };
+  const ca = $('[data-cancel]', h.el); if (ca) ca.onclick = () => { if (!h.panel) h.close(); setResStatus(r, 'cancelled'); };
 }
 
 /* ---------------- obrazec rezervacije ----------------
-   Vidna so samo polja, ki so potrebna skoraj vedno; cona, miza, trajanje in
-   e-pošta so pod "Več možnosti" (pri urejanju odprto). */
+   Ime, telefon, osebe, datum, ura (proste ure kot gumbi, polne prečrtane), miza, opomba.
+   Cona, trajanje in e-pošta so pod "Več možnosti". */
 function resModal(r = {}) {
   const isEdit = !!r.id;
   const v = {
@@ -751,61 +819,96 @@ function resModal(r = {}) {
   const tables = (S.day && S.day.tables) || S.tablesCache || [];
   const zones = S.me.settings.zones || [];
   const dur = isEdit ? Math.round((new Date(r.end_at.replace(' ', 'T')) - new Date(r.start_at.replace(' ', 'T'))) / 60000) : '';
+  let tsel = isEdit ? (r.tables.length > 1 ? 'keep' : r.tables[0] ? +r.tables[0].id : '') : (v.table_ids[0] ? +v.table_ids[0] : '');
   const curTables = isEdit ? r.tables.map(t => +t.id) : v.table_ids.map(Number);
-  const more = isEdit || curTables.length || v.zone_pref;
-  const md = modal(isEdit ? 'Uredi rezervacijo' : 'Nova rezervacija', `
-    <div><div class="flbl">Dan</div><div class="row dayq"><button type="button" class="btn" data-day="${today()}">Danes</button><button type="button" class="btn" data-day="${addDays(today(), 1)}">Jutri</button><input type="date" name="date" value="${v.date}" aria-label="Datum"></div></div>
-    <div class="grid2"><label>Ura<input type="time" name="time" step="900" value="${v.time}"></label>
-      <div><div class="flbl">Osebe</div><div class="stepper"><button type="button" class="ib" data-step="-1" aria-label="Ena oseba manj">−</button><input type="number" name="party_size" min="1" inputmode="numeric" value="${v.party_size}" aria-label="Število oseb"><button type="button" class="ib" data-step="1" aria-label="Ena oseba več">+</button></div></div></div>
-    <label>Ime<input name="name" value="${esc(v.name)}" required autocomplete="off"></label>
-    <label>Telefon<input name="phone" type="tel" value="${esc(v.phone)}" autocomplete="off"></label>
-    <label>Opombe<textarea name="notes" rows="2" placeholder="alergije, rojstni dan, voziček">${esc(v.notes)}</textarea></label>
-    <details class="moreopt" ${more ? 'open' : ''}><summary>Več možnosti <span class="muted">cona, miza, trajanje, e-pošta</span></summary>
+  const h = host(isEdit ? 'Uredi rezervacijo' : 'Nova rezervacija', `
+    <label>Ime in priimek<input name="name" value="${esc(v.name)}" required autocomplete="off" placeholder="Npr. Marjeta Kovač"></label>
+    <label>Telefon<input name="phone" type="tel" inputmode="tel" value="${esc(v.phone)}" autocomplete="off"></label>
+    <div class="frow"><div><div class="flbl">Osebe</div><div class="stp"><button type="button" data-step="-1" aria-label="Ena oseba manj">−</button><input type="number" name="party_size" min="1" inputmode="numeric" value="${v.party_size}" aria-label="Število oseb"><button type="button" data-step="1" aria-label="Ena oseba več">+</button></div></div>
+      <label class="grow">Datum<input type="date" name="date" value="${v.date}"></label></div>
+    <div><div class="flbl">Ura</div><div class="slots" id="slots"><span class="mu sm">Nalagam proste ure …</span></div>
+      <div class="row" style="margin-top:8px"><span class="hint grow">Prečrtane ure so polne.</span><label class="row" style="flex-direction:row;align-items:center;font-weight:500">Druga ura <input type="time" name="time" step="900" value="${v.time}" style="width:120px"></label></div></div>
+    <div><div class="flbl">Miza</div><div class="chips" id="tchips"></div></div>
+    <label>Opomba<textarea name="notes" rows="2" placeholder="Alergije, otroški stol, praznovanje">${esc(v.notes)}</textarea></label>
+    <details class="moreopt" ${v.zone_pref || dur ? 'open' : ''}><summary>Več možnosti <span class="muted">cona, trajanje, e-pošta</span></summary>
       <div class="grid2"><label>Cona<select name="zone_pref"><option value="">Vseeno</option>${zones.map(z => `<option ${z === v.zone_pref ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select></label>
-      <label>Miza<select name="table" ${tables.length ? '' : 'disabled'}><option value="">Samodejno</option>${tables.map(t => `<option value="${t.id}" ${curTables.length === 1 && curTables[0] === +t.id ? 'selected' : ''}>${esc(t.name)} (${t.min_seats} do ${t.max_seats})</option>`).join('')}${curTables.length > 1 ? `<option value="keep" selected>${r.tables.map(t => esc(t.name)).join(' + ')}</option>` : ''}</select></label>
       <label>Trajanje (min)<input type="number" name="duration_minutes" min="15" step="15" value="${dur}" placeholder="privzeto"></label>
       <label>E-pošta<input name="email" type="email" value="${esc(v.email)}"></label></div></details>
     <div class="avail" id="avail">Preverjam …</div>`,
-    `${isEdit ? '<button class="btn ghost danger mut" data-del>Prekliči rezervacijo</button>' : ''}<button class="btn primary mut grow" data-save>${isEdit ? 'Shrani' : 'Rezerviraj'}</button>`);
-  const f = n => $(`[name=${n}]`, md.el);
-  const syncDay = () => $$('[data-day]', md.el).forEach(b => b.classList.toggle('on', b.dataset.day === f('date').value));
-  $$('[data-day]', md.el).forEach(b => b.onclick = () => { f('date').value = b.dataset.day; syncDay(); check(); });
-  $$('[data-step]', md.el).forEach(b => b.onclick = () => { f('party_size').value = Math.max(1, (+f('party_size').value || 1) + +b.dataset.step); check(); });
-  syncDay();
+    `<div class="pair"><button class="btn lg" data-x2>Zapri</button><button class="btn primary lg mut" data-save>${isEdit ? 'Shrani' : 'Rezerviraj'}</button></div>${isEdit ? '<button class="btn ghost danger mut" data-del>Prekliči rezervacijo</button>' : ''}`, 'form');
+  const el = h.el, f = n => $(`[name=${n}]`, el);
+  const party = () => Math.max(1, +f('party_size').value || 1);
+  const drawTables = () => {
+    const p = party();
+    const list = [...tables].filter(t => +t.max_seats >= p || curTables.includes(+t.id)).sort((a, b) => a.max_seats - b.max_seats || String(a.name).localeCompare(String(b.name), 'sl', { numeric: true }));
+    $('#tchips', el).innerHTML = `<button type="button" class="chip ${tsel === '' ? 'on' : ''}" data-t="">Samodejno</button>${curTables.length > 1 ? `<button type="button" class="chip ${tsel === 'keep' ? 'on' : ''}" data-t="keep">${esc(r.tables.map(t => t.name).join(' + '))}</button>` : ''}${list.map(t => `<button type="button" class="chip ${+tsel === +t.id ? 'on' : ''}" data-t="${t.id}">${esc(t.name)}</button>`).join('')}`;
+    $$('#tchips [data-t]', el).forEach(b => b.onclick = () => { tsel = b.dataset.t === '' || b.dataset.t === 'keep' ? b.dataset.t : +b.dataset.t; drawTables(); check(); });
+  };
   const data = () => {
-    const d = { date: f('date').value, time: f('time').value, party_size: +f('party_size').value, name: f('name').value.trim(), phone: f('phone').value.trim(), email: f('email').value.trim(), notes: f('notes').value.trim(), zone_pref: f('zone_pref').value || null };
-    const tv = f('table').value;
-    if (tv === 'keep') d.table_ids = curTables; else if (tv) d.table_ids = [+tv];
+    const d = { date: f('date').value, time: f('time').value, party_size: party(), name: f('name').value.trim(), phone: f('phone').value.trim(), email: f('email').value.trim(), notes: f('notes').value.trim(), zone_pref: f('zone_pref').value || null };
+    if (tsel === 'keep') d.table_ids = curTables; else if (tsel) d.table_ids = [+tsel];
     if (f('duration_minutes').value) d.duration_minutes = +f('duration_minutes').value;
     return d;
   };
+  // Proste ure za izbrani dan: termini na 30 min v delovnem času, vsak preverjen na strežniku.
+  S.hoursCache = S.hoursCache || {};
+  let slotRun = 0;
+  const drawSlots = debounce(async () => {
+    const run = ++slotRun, d = f('date').value, p = party(), box = $('#slots', el);
+    if (!d) return;
+    try {
+      let hours = S.day && S.day.date === d ? S.day.hours : S.hoursCache[d];
+      if (!hours) { hours = (await api('day', { date: d })).hours; S.hoursCache[d] = hours; }
+      if (run !== slotRun) return;
+      if (!hours.length) { box.innerHTML = '<span class="hint wn">Ta dan je zaprto. Uro vpiši ročno.</span>'; return; }
+      const from = d === today() ? Math.ceil((nowMin() + 15) / 30) * 30 : 0;
+      const times = [];
+      hours.forEach(([o, c]) => { let a = toMin(o), b = toMin(c); if (b <= a) b += 1440; for (let m = a; m <= b - 60; m += 30) if (m >= from) times.push(fromMin(m)); });
+      const cur = f('time').value;
+      if (cur && !times.includes(cur)) times.push(cur);
+      times.sort();
+      const res = await Promise.all(times.map(t => api('availability', { date: d, time: t, party_size: p, zone: f('zone_pref').value || null, exclude_id: r.id }).then(a => a.available).catch(() => true)));
+      if (run !== slotRun) return;
+      box.innerHTML = times.length ? times.map((t, i) => `<button type="button" class="chip ${t === f('time').value ? 'on' : ''} ${res[i] ? '' : 'x'}" data-time="${t}" ${res[i] || t === cur ? '' : 'disabled'}>${t}</button>`).join('') : '<span class="hint">Danes ni več prostih terminov. Uro vpiši ročno.</span>';
+      $$('#slots [data-time]', el).forEach(b => b.onclick = () => { f('time').value = b.dataset.time; $$('#slots .chip', el).forEach(x => x.classList.toggle('on', x === b)); check(); });
+    } catch (e) { box.innerHTML = `<span class="hint">${esc(e.message)}</span>`; }
+  }, 350);
+  let checkRun = 0;
   const check = debounce(async () => {
-    const d = data(); const box = $('#avail', md.el);
+    const d = data(), box = $('#avail', el), run = ++checkRun;
     if (!d.date || !d.time || !d.party_size) return;
     if (d.table_ids) {
       const t = tables.filter(x => d.table_ids.includes(+x.id));
       const cap = t.reduce((s, x) => s + +x.max_seats, 0);
       box.className = 'avail' + (cap < d.party_size ? ' no' : '');
-      box.textContent = cap < d.party_size ? `Izbrana miza ima samo ${cap} mest.` : `Miza ${t.map(x => x.name).join(' + ')}. Zasedenost se preveri ob shranjevanju.`;
+      box.textContent = cap < d.party_size ? `Izbrana miza ima samo ${cap} mest.` : `Miza ${t.map(x => x.name).join(' + ')} ob ${d.time}. Zasedenost se preveri ob shranjevanju.`;
       return;
     }
     try {
       const a = await api('availability', { date: d.date, time: d.time, party_size: d.party_size, zone: d.zone_pref, exclude_id: r.id });
+      if (run !== checkRun) return; // prišel je novejši odgovor
       box.className = 'avail ' + (a.available ? 'yes' : 'no');
-      box.textContent = a.available ? `Prosto: miza ${a.tables.map(t => t.name).join(' + ')} · ${a.duration_minutes} min` : a.message;
+      box.textContent = a.available ? `Prosto ob ${d.time}: miza ${a.tables.map(t => t.name).join(' + ')} · ${a.duration_minutes} min` : a.message;
     } catch (e) { box.className = 'avail no'; box.textContent = e.message; }
   });
-  $$('input,select', md.el).forEach(i => i.addEventListener('input', () => { if (i.name === 'date') syncDay(); check(); })); check();
-  if (isEdit) $('[data-del]', md.el).onclick = () => { md.close(); setResStatus(r, 'cancelled'); };
+  $$('[data-step]', el).forEach(b => b.onclick = () => { f('party_size').value = Math.max(1, party() + +b.dataset.step); drawTables(); drawSlots(); check(); });
+  f('party_size').addEventListener('input', () => { drawTables(); drawSlots(); check(); });
+  ['date', 'zone_pref'].forEach(n => f(n).addEventListener('input', () => { drawSlots(); check(); }));
+  f('time').addEventListener('input', () => { $$('#slots .chip', el).forEach(x => x.classList.toggle('on', x.dataset.time === f('time').value)); check(); });
+  f('duration_minutes').addEventListener('input', check);
+  drawTables(); drawSlots(); check();
+  const close = () => { h.close(); };
+  $('[data-x2]', el).onclick = close;
+  if (isEdit) $('[data-del]', el).onclick = () => { close(); setResStatus(r, 'cancelled'); };
   const save = async (force = false) => {
     const d = data(); if (!d.name) { f('name').focus(); return toast('Vpiši ime.', true); }
     if (force) d.force = 1;
-    const btn = $('[data-save]', md.el); btn.disabled = true;
+    const btn = $('[data-save]', el); btn.disabled = true;
     try {
       const j = isEdit ? await api('reservations/update', { id: r.id, ...d }) : await api('reservations/create', d);
-      md.close();
+      S.aside = null; close();
       if (!isEdit) markOpened(j.reservation.id);
-      toast(isEdit ? 'Shranjeno' : `Rezervirano: ${dateLabel(d.date)} ${d.time}, ${d.name}`);
+      toast(isEdit ? 'Shranjeno' : `Rezervirano: ${dayWord(d.date)} ${d.time}, ${d.name}`);
       if (S.view === 'pregled' && d.date !== S.date) { S.date = d.date; S.minute = toMin(d.time); viewDay(); } else refreshCurrent();
     } catch (e) {
       btn.disabled = false;
@@ -815,39 +918,41 @@ function resModal(r = {}) {
       toast(e.message + alts, true);
     }
   };
-  $('[data-save]', md.el).onclick = () => save();
+  $('[data-save]', el).onclick = () => save();
 }
 
 /* ---------------- seznam rezervacij ----------------
-   Iskanje je prvo polje. Rezervacije so razvrščene po dnevih; obdobje je skrito
-   pod "Obdobje" (privzeto naslednjih 30 dni). */
+   Iskanje je prvo polje; rezervacije po dnevih; filtri kot čipi. */
 async function viewList() {
   const m = shell();
   S.lf = S.lf || { from: today(), to: addDays(today(), 30), q: '', open: false };
-  m.innerHTML = `<div class="narrow"><div class="phead"><h1 class="ptitle grow">Rezervacije</h1><button class="btn primary fab mut" id="newres" aria-label="Nova rezervacija">${ic('plus')}<span class="lbl">Nova rezervacija</span></button></div>
-    <div class="lbar"><div class="sfield">${ic('isci')}<input id="lq" type="search" placeholder="Ime, telefon ali koda" value="${esc(S.lf.q)}" autocomplete="off" enterkeyhint="search" aria-label="Iskanje"></div>
-      <button class="btn" id="lper" aria-expanded="${S.lf.open}">${ic('dol')}<span id="lperl"></span></button></div>
+  m.innerHTML = `${pageHead('Rezervacije', 'Prihodnji dnevi', `<button class="btn primary fab mut" id="newres" aria-label="Nova rezervacija">${ic('plus')}<span class="fl">Nova rezervacija</span></button>`)}
+    <div class="narrow"><div class="sfield">${ic('isci')}<input id="lq" type="search" placeholder="Išči po imenu, telefonu ali kodi" value="${esc(S.lf.q)}" autocomplete="off" enterkeyhint="search" aria-label="Iskanje"></div>
+    <div class="chips" style="margin-top:var(--s3)"><button class="chip" id="lper" aria-expanded="${!!S.lf.open}"></button><button class="chip ${S.lf.src ? 'on' : ''}" id="lsrc" aria-pressed="${!!S.lf.src}">Prek Tatjane</button><button class="chip ${S.lf.big ? 'on' : ''}" id="lbig" aria-pressed="${!!S.lf.big}">Večje skupine</button></div>
     <div class="lrange" id="lrange" ${S.lf.open ? '' : 'hidden'}><label>Od<input type="date" id="lfrom" value="${S.lf.from}"></label><label>Do<input type="date" id="lto" value="${S.lf.to}"></label></div>
-    <div class="panel list rlist" id="ltbl"><div class="empty">Nalagam …</div></div></div>`;
-  const perLbl = () => { $('#lperl').innerHTML = S.lf.from === today() && S.lf.to === addDays(today(), 30) ? '<span class="lg">Naslednjih </span>30 dni' : `${+S.lf.from.slice(8)}. ${+S.lf.from.slice(5, 7)}.–${+S.lf.to.slice(8)}. ${+S.lf.to.slice(5, 7)}.`; };
+    <div id="ltbl"><p class="quiet">Nalagam …</p></div></div>`;
+  const perLbl = () => { const def = S.lf.from === today() && S.lf.to === addDays(today(), 30); $('#lper').textContent = def ? 'Naslednjih 30 dni' : `${+S.lf.from.slice(8)}. ${+S.lf.from.slice(5, 7)}.–${+S.lf.to.slice(8)}. ${+S.lf.to.slice(5, 7)}.`; $('#lper').classList.toggle('on', !!S.lf.open || !def); };
   perLbl();
   const load = async () => {
     const j = await api('reservations/list', { from: S.lf.from, to: S.lf.to, q: isTelQuery(S.lf.q) ? telCore(S.lf.q) : S.lf.q });
     if (S.view !== 'rezervacije') return;
     // Strežnik išče po imenu, kodi in telefonu; tu še enkrat filtriramo, da se ime ujema tudi brez šumnikov (kovac = Kovač).
-    const rs = S.lf.q ? j.reservations.filter(r => matchRes(r, S.lf.q)) : j.reservations, byDay = new Map();
+    let rs = S.lf.q ? j.reservations.filter(r => matchRes(r, S.lf.q)) : j.reservations;
+    if (S.lf.src) rs = rs.filter(r => r.source === 'tatjana');
+    if (S.lf.big) rs = rs.filter(r => r.party_size >= 6);
+    const byDay = new Map();
     rs.forEach(r => { const d = r.start_at.slice(0, 10); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(r); });
-    const dname = d => d === today() ? 'Danes · ' + dateLabel(d).toLowerCase() : d === addDays(today(), 1) ? 'Jutri · ' + dateLabel(d).toLowerCase() : dateLabel(d);
     $('#ltbl').innerHTML = rs.length ? [...byDay].map(([d, l]) => {
       const act = l.filter(r => ['confirmed', 'seated'].includes(r.status));
-      return `<div class="sec"><span>${esc(dname(d))}</span><span class="n">${act.length} rez. · ${act.reduce((s, r) => s + r.party_size, 0)} os.</span></div>${l.map(r => resRow(r, { act: false, status: true })).join('')}`;
+      return `<div class="sec"><span class="lbl grow">${esc(d === today() || d === addDays(today(), 1) ? dayWord(d) + ' · ' + dateLabel(d).toLowerCase() : dateLabel(d))}</span><span class="count">${plRez(act.length)} · ${plGost(act.reduce((s, r) => s + r.party_size, 0))}</span></div>${l.map(r => resRow(r, { act: false, status: true, chev: true })).join('')}`;
     }).join('') : `<div class="empty">${S.lf.q ? `Za »${esc(S.lf.q)}« v tem obdobju ni rezervacije.` : 'V tem obdobju ni rezervacij.'}</div>`;
     wireRows($('#ltbl'), rs);
   };
   S.reloadList = load;
   const upd = debounce(() => { S.lf = { ...S.lf, from: $('#lfrom').value || today(), to: $('#lto').value || addDays(today(), 30), q: $('#lq').value.trim() }; perLbl(); load(); });
   ['#lfrom', '#lto', '#lq'].forEach(s => $(s).addEventListener('input', upd));
-  $('#lper').onclick = () => { S.lf.open = !S.lf.open; $('#lrange').hidden = !S.lf.open; $('#lper').setAttribute('aria-expanded', S.lf.open); };
+  $('#lper').onclick = () => { S.lf.open = !S.lf.open; $('#lrange').hidden = !S.lf.open; $('#lper').setAttribute('aria-expanded', S.lf.open); perLbl(); };
+  [['#lsrc', 'src'], ['#lbig', 'big']].forEach(([s, k]) => $(s).onclick = () => { S.lf[k] = !S.lf[k]; $(s).classList.toggle('on', S.lf[k]); $(s).setAttribute('aria-pressed', S.lf[k]); load(); });
   $('#newres').onclick = async () => { await ensureTables(); resModal({ date: today() }); };
   if (wide()) $('#lq').focus();
   await load();
@@ -859,12 +964,12 @@ async function viewEditor() {
   const m = shell();
   // Vlečenje miz s prstom na ozkem zaslonu ni uporabno.
   if (matchMedia('(max-width:699px)').matches) {
-    m.innerHTML = `<div class="phead"><h1 class="ptitle">Tloris miz</h1></div><div class="panel empty"><p>Tloris uredi na tablici ali računalniku.</p><p class="muted">Na telefonu vidiš mize v pogledu Dan, zavihek Mize.</p><a class="btn" href="#pregled">Na Dan</a></div>`;
+    m.innerHTML = `${pageHead('Tloris miz')}<div class="card empty"><p>Tloris uredi na tablici ali računalniku.</p><p class="muted">Na telefonu vidiš mize v pogledu Dan, zavihek Mize.</p><a class="btn" href="#pregled">Na Dan</a></div>`;
     return;
   }
   const j = await api('tables');
   S.ed = { tables: j.tables.map(t => ({ ...t })), sel: null, dirty: false, k: 1 };
-  m.innerHTML = `<div class="phead"><h1 class="ptitle grow">Tloris miz</h1><span class="muted small" id="dirty"></span><button class="btn primary mut" id="esave">Shrani tloris</button></div>
+  m.innerHTML = `${pageHead('Tloris miz', 'Postavitev miz za pogled Mize › Tloris', `<span class="muted small" id="dirty"></span><button class="btn primary mut" id="esave">Shrani tloris</button>`)}
     <div class="editor"><div class="card plan-wrap"><div class="toolbar">
       <button class="btn sm" data-add="square">+ Kvadratna miza</button><button class="btn sm" data-add="round">+ Okrogla miza</button><button class="btn sm" data-add="rect">+ Podolgovata miza</button>
       <span class="muted small" style="align-self:center">Povleci mizo za premik, kvadratek v kotu za velikost.</span></div><div id="eplan"></div></div>
@@ -1017,47 +1122,64 @@ function relTime(at, now) {
   if (d === 0) return 'zdaj';
   return `zamuja ${-d} min`;
 }
+/* Kartica naročila: ura, ime, jedi, stanje; opomba (alergija) z opozorilom; vir in telefon
+   ostaneta na kartici (PLAN-NAROCILA.md, faza B), "Prekliči" je tih gumb levo. */
+const NEXT_ORD = { new: ['preparing', 'Predano kuhinji'], preparing: ['ready', 'Opravljeno'], ready: ['picked_up', 'Prevzeto'] };
+function ocardHTML(o, now, past, fresh = false) {
+  const open = !['picked_up', 'cancelled'].includes(o.status);
+  const rel = open && !past ? relTime(o.pickup_at, now) : '';
+  const late = rel.startsWith('zamuja');
+  const items = o.items.map(i => `${i.qty}× ${esc(i.name)}${i.options_text ? ` <small>(${esc(i.options_text)})</small>` : ''}${i.notes ? ` <small>· ${esc(i.notes)}</small>` : ''}`).join(' · ');
+  const src = [rel ? `<span class="rel ${late ? 'bad' : ''}">Prevzem ${rel}</span>` : '', esc(SRC[o.source] || o.source), o.phone ? `<a href="${telHref(o.phone)}">${esc(fmtTel(o.phone))}</a>` : ''].filter(Boolean).join(' · ');
+  return `<article class="ocard ${o.status} ${late ? 'late' : ''} ${fresh ? 'fresh' : ''}" data-oid="${o.id}">
+    <div class="h"><div class="otime">${timeOf(o.pickup_at)}</div><div class="grow"><div class="oname">${esc(o.name)}</div><div class="oitems">${items}</div></div><span class="st-pill ${o.status}">${ST_ORD[o.status]}</span></div>
+    ${o.notes ? `<div class="tag wn">${ic('opozorilo')}${esc(o.notes)}</div>` : ''}
+    <div class="osrc">${src}</div>
+    ${o.status === 'ready' ? `<div class="row"><span class="ocode">#${esc(o.code)}</span><span class="grow"></span><span class="price">${eur(o.total_cents)}</span></div>` : ''}
+    ${open ? `<div class="ofoot"><button class="btn ghost danger sm mut" data-st="cancelled">Prekliči</button>${NEXT_ORD[o.status] ? `<button class="btn mut" data-st="${NEXT_ORD[o.status][0]}">${NEXT_ORD[o.status][1]}</button>` : ''}</div>` : `<div class="ofoot"><span class="mu sm">${o.status === 'picked_up' ? 'Prevzeto' : 'Preklicano'}</span><span class="grow"></span><span class="price">${eur(o.total_cents)}</span></div>`}</article>`;
+}
+function wireOrders(root, os, reload) {
+  $$('[data-st]', root).forEach(b => b.onclick = () => {
+    const o = os.find(x => x.id === +b.closest('[data-oid]').dataset.oid); if (!o) return;
+    setOrderStatus(o, o.status, b.dataset.st, reload);
+  });
+}
 async function viewOrders() {
   const m = shell();
   S.odate = S.odate || today();
-  m.innerHTML = `<div class="phead" id="ohead"><h1 class="ptitle">Naročila</h1>${dateNavHTML(S.odate)}<span class="grow"></span>
-    <button class="btn primary fab mut" id="neword" aria-label="Novo naročilo">${ic('plus')}<span class="lbl">Novo naročilo</span></button></div><div id="kb"></div>`;
+  S.ofilter = S.ofilter || 'active';
+  m.innerHTML = `<div class="hd" id="ohead"><div class="top"><button class="ib" data-dn="-1" aria-label="Prejšnji dan">${ic('levo')}</button>
+      <div class="ttl"><h1 class="h1">Naročila za prevzem</h1><div class="sm mu">${dateTitleHTML(S.odate, 'dsub')}</div></div>
+      <button class="ib" data-dn="1" aria-label="Naslednji dan">${ic('desno')}</button>${S.odate !== today() ? '<button class="btn sm" data-dtoday>Danes</button>' : ''}<span class="grow"></span>
+      <button class="btn primary fab mut" id="neword" aria-label="Novo naročilo">${ic('plus')}<span class="fl">Novo naročilo</span></button></div></div>
+    <div class="chips" id="ochips"></div><div id="kb" style="margin-top:var(--s4)"></div>`;
   wireDateNav($('#ohead'), S.odate, d => { S.odate = d; viewOrders(); });
   $('#neword').onclick = orderModal;
   const seen = new Set(S.seenOrders || []);
   const load = async () => {
     const j = await api('orders', { date: S.odate });
     if (S.view !== 'narocila') return;
-    const now = new Date();
+    const now = new Date(), past = S.odate < today();
     const os = j.orders.map(o => S.opend[o.id] ? { ...o, status: S.opend[o.id].status } : o);
     const fresh = os.filter(o => S.seenOrders && !seen.has(o.id)).map(o => o.id);
     os.forEach(o => seen.add(o.id)); S.seenOrders = [...seen];
-    const past = S.odate < today();
-    const next = { new: ['preparing', 'Predano kuhinji'], preparing: ['ready', 'Opravljeno'], ready: ['picked_up', 'Prevzeto'] };
-    const card = o => {
-      const open = !['picked_up', 'cancelled'].includes(o.status);
-      const rel = open && !past ? relTime(o.pickup_at, now) : '';
-      const late = rel.startsWith('zamuja');
-      const src = [SRC[o.source] || o.source, o.phone ? `<a href="${telHref(o.phone)}">${esc(fmtTel(o.phone))}</a>` : ''].filter(Boolean).join(' · ');
-      return `<article class="ocard ${o.status} ${late ? 'late' : ''} ${fresh.includes(o.id) ? 'fresh' : ''}" data-oid="${o.id}">
-        <div class="h"><b class="otime">${timeOf(o.pickup_at)}</b>${rel ? `<span class="rel ${late ? 'bad' : ''}">${rel}</span>` : ''}<span class="grow"></span>${o.status === 'ready' ? `<span class="ocode">#${esc(o.code)}</span>` : ''}</div>
-        <div class="oname">${esc(o.name)}</div><div class="osrc">${src}</div>
-        <ul>${o.items.map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}${i.options_text ? ` <small>(${esc(i.options_text)})</small>` : ''}${i.notes ? ` <em>${esc(i.notes)}</em>` : ''}</li>`).join('')}</ul>
-        ${o.notes ? `<div class="note">${esc(o.notes)}</div>` : ''}
-        ${open ? `<div class="ofoot"><button class="btn ghost danger sm mut" data-st="cancelled">Prekliči</button><span class="grow"></span>${o.status === 'ready' ? `<span class="price">${eur(o.total_cents)}</span>` : ''}${next[o.status] ? `<button class="btn primary mut" data-st="${next[o.status][0]}">${next[o.status][1]}</button>` : ''}</div>` : `<div class="ofoot muted small"><span class="grow"></span><span class="price">${eur(o.total_cents)}</span></div>`}</article>`;
-    };
-    const cols = [['new', 'Nova'], ['preparing', 'V pripravi'], ['ready', 'Opravljeno · čaka na prevzem']];
-    const done = os.filter(o => o.status === 'picked_up'), canc = os.filter(o => o.status === 'cancelled');
-    const total = os.length;
-    $('#kb').innerHTML = total ? `<div class="kanban">${cols.map(([k, l]) => { const list = os.filter(o => o.status === k); return `<section class="col"><h2 class="sec"><span>${l}</span><span class="n">${list.length}</span></h2>${list.map(card).join('') || `<p class="cempty">${k === 'new' ? 'Ni novih naročil.' : 'Prazno.'}</p>`}</section>`; }).join('')}</div>
-      ${done.length ? `<details class="done panel"><summary class="sec"><span>Prevzeto</span><span class="n">${done.length}</span></summary><div class="dgrid">${done.map(card).join('')}</div></details>` : ''}
-      ${canc.length ? `<details class="done panel"><summary class="sec"><span>Preklicano</span><span class="n">${canc.length}</span></summary><div class="dgrid">${canc.map(card).join('')}</div></details>` : ''}`
-      : `<div class="panel empty"><p>${S.odate === today() ? 'Danes še ni naročil za prevzem.' : 'Ta dan ni naročil za prevzem.'}</p><button class="btn primary mut" id="neword2">Novo naročilo</button></div>`;
+    const act = os.filter(o => !['picked_up', 'cancelled'].includes(o.status)), done = os.filter(o => o.status === 'picked_up'), canc = os.filter(o => o.status === 'cancelled');
+    if (S.ofilter === 'cancelled' && !canc.length) S.ofilter = 'active';
+    $('#ochips').innerHTML = `<button class="chip ${S.ofilter === 'active' ? 'on' : ''}" data-f="active">Aktivna · ${act.length}</button><button class="chip ${S.ofilter === 'done' ? 'on' : ''}" data-f="done">Prevzeta · ${done.length}</button>${canc.length ? `<button class="chip ${S.ofilter === 'cancelled' ? 'on' : ''}" data-f="cancelled">Preklicana · ${canc.length}</button>` : ''}`;
+    $$('#ochips [data-f]').forEach(b => b.onclick = () => { S.ofilter = b.dataset.f; load(); });
+    const card = o => ocardHTML(o, now, past, fresh.includes(o.id));
+    let h;
+    if (S.ofilter === 'active') {
+      if (!act.length) h = `<div class="empty"><p>${S.odate === today() ? 'Ni odprtih naročil.' : 'Ta dan ni odprtih naročil.'}</p><button class="btn primary mut" id="neword2">Novo naročilo</button></div>`;
+      else if (wide()) h = `<div class="kanban">${[['new', 'Novo'], ['preparing', 'V pripravi'], ['ready', 'Opravljeno · čaka na prevzem']].map(([k, l]) => { const l2 = act.filter(o => o.status === k); return `<section class="col"><div class="lbl">${l} · ${l2.length}</div>${l2.map(card).join('') || '<p class="quiet">Prazno.</p>'}</section>`; }).join('')}</div>`;
+      else h = `<div class="olist">${[...act].sort((a, b) => a.pickup_at.localeCompare(b.pickup_at)).map(card).join('')}</div>`;
+    } else {
+      const l = S.ofilter === 'done' ? done : canc;
+      h = l.length ? `<div class="olist">${l.map(card).join('')}</div>` : '<div class="empty"><p>Še ni prevzetih naročil.</p></div>';
+    }
+    $('#kb').innerHTML = h;
     $('#neword2')?.addEventListener('click', orderModal);
-    $$('#kb [data-st]').forEach(b => b.onclick = () => {
-      const id = +b.closest('[data-oid]').dataset.oid, o = os.find(x => x.id === id), st = b.dataset.st, prev = o.status;
-      setOrderStatus(o, prev, st, load);
-    });
+    wireOrders($('#kb'), os, load);
     if (fresh.length) beep();
   };
   S.reloadOrders = load;
@@ -1066,16 +1188,16 @@ async function viewOrders() {
 }
 async function setOrderStatus(o, prev, st, load) {
   if (S.opend[o.id]) { clearTimeout(S.opend[o.id].t); delete S.opend[o.id]; }
-  const lbl = { preparing: 'Predano kuhinji', ready: 'Opravljeno', picked_up: 'Prevzeto', cancelled: 'Preklicano' }[st];
+  const lbl = { preparing: 'predano kuhinji', ready: 'opravljeno', picked_up: 'prevzeto', cancelled: 'preklicano' }[st];
   if (st === 'ready') {
     // zakasnjen klic: SMS gostu se pošlje šele, ko razveljavitve ni več
     S.opend[o.id] = { status: st, t: setTimeout(async () => { const p = S.opend[o.id]; if (!p) return; delete S.opend[o.id]; try { await api('orders/status', { id: o.id, status: st }); } catch (e) { toast(e.message, true); } load(); }, ORD_DELAY) };
     load();
-    return toast(`${lbl}: ${o.name}`, false, () => { const p = S.opend[o.id]; if (p) clearTimeout(p.t); delete S.opend[o.id]; load(); });
+    return toast(`Naročilo ${o.name}: ${lbl}.`, false, () => { const p = S.opend[o.id]; if (p) clearTimeout(p.t); delete S.opend[o.id]; load(); });
   }
   try {
     await api('orders/status', { id: o.id, status: st }); load();
-    toast(`${lbl}: ${o.name}`, false, async () => { try { await api('orders/status', { id: o.id, status: prev }); toast('Razveljavljeno'); } catch (e) { toast(e.message, true); } load(); });
+    toast(`Naročilo ${o.name}: ${lbl}.`, false, async () => { try { await api('orders/status', { id: o.id, status: prev }); toast('Razveljavljeno'); } catch (e) { toast(e.message, true); } load(); });
   } catch (e) { toast(e.message, true); }
 }
 async function orderModal() {
@@ -1139,8 +1261,7 @@ async function viewMenu() {
   const m = shell();
   const menu = (await api('menu')).menu;
   S.menu = menu;
-  m.innerHTML = `<div class="menuwrap"><div class="phead"><h1 class="ptitle grow">Meni</h1><button class="btn mut" id="addcat">${ic('plus')}Kategorija</button><button class="btn primary mut" id="additem">${ic('plus')}Jed</button></div>
-    <p class="lead">Ko jed zmanjka, jo izklopi. Tatjana je potem ne ponuja več.</p>
+  m.innerHTML = `${pageHead('Meni', 'Ko jed zmanjka, jo izklopi. Tatjana je potem ne ponuja več.', `<button class="btn mut" id="addcat">${ic('plus')}Kategorija</button><button class="btn primary mut" id="additem">${ic('plus')}Jed</button>`)}<div class="menuwrap">
     ${menu.map(c => `<section class="panel mcat"><h2 class="sec">${c.id ? `<button class="catbtn" data-ecat="${c.id}" aria-label="Uredi kategorijo ${esc(c.name)}">${esc(c.name)}</button>` : `<span>${esc(c.name)}</span>`}<span class="n">${c.items.filter(i => i.available).length}/${c.items.length}</span></h2>
       ${c.items.map(i => `<div class="mitem ${i.available ? '' : 'na'}" data-edit="${i.id}" tabindex="0" role="button" aria-label="Uredi ${esc(i.name)}"><div class="mname"><b>${esc(i.name)}</b>${i.pickup ? '' : ' <span class="mtag">samo v lokalu</span>'}${i.available ? '' : ' <span class="mtag off">zmanjkalo</span>'}
           <div class="mdesc">${[esc(i.description || ''), i.allergens ? 'Alergeni: ' + esc(i.allergens) : ''].filter(Boolean).join(' · ')}</div></div>
@@ -1213,7 +1334,7 @@ async function viewSettings() {
     const hs = hours.filter(h => h.kind === kind && +h.weekday === d);
     return `<tr data-kind="${kind}" data-day="${d}"><td><b>${DAYS[d]}</b></td><td class="ints">${hs.map(h => intHTML(kind, h)).join('') || '<span class="muted small closed">Zaprto</span>'}</td><td><button class="btn sm" data-addint>+ Interval</button></td></tr>`;
   }).join('');
-  m.innerHTML = `<div class="phead"><h1 class="ptitle">Nastavitve</h1></div>
+  m.innerHTML = `${pageHead('Nastavitve')}
   <div class="savebar" id="savebar" hidden><span>Neshranjene spremembe</span><button class="btn primary mut" id="ssave">Shrani</button></div>
   <div class="stack settings">
     ${appCard}

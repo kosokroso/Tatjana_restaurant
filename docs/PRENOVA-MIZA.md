@@ -438,3 +438,15 @@ Ni preverjeno: pravi telefon in tablica (samo emulacija v brskalniku), zvok, nam
 5. Meni, Nastavitve, Tloris (sporočilo na telefonu), prijava.
 
 Po vsakem pogledu: posnetki pri 375, 768, 1024, 1440 px, preizkus vseh dejanj, preizkus brez povezave, kratko poročilo.
+
+## Podoba "Kava" (29. 11. 2026)
+
+Vizualna podoba je zamenjana po Claude Design platnu "Tatjana Miza – Kava" (oblikovalni sistem, komponente in zasloni pri 375, 768 in 1440 px).
+
+- Barve: kremna podlaga #F8F1E7, površina #FFFCF7, besedilo #2A1C13, pomožno #66503E, poudarek (cimet) #8B4A24 samo za glavno dejanje, rdeča #B3171D samo za zamudo in napake. Vsi pari besedilo/podlaga imajo kontrast nad 4,5 (najnižji 5,16).
+- Pisave: Roboto Condensed (ure, naslovi), Roboto (vmesnik), prek Google Fonts; service worker jih shrani za delo brez povezave.
+- Mize: privzeto mreža po conah (Notranjost, Terasa). Stanje vedno tudi z obliko: polna, dvojna, črtkana, pikčasta črta, polna površina, debela rdeča + beseda. Prostorski tloris ostane kot izbira "Tloris" od 700 px.
+- Od 1000 px desna plošča: prevzemi dneva, ob izbiri rezervacije ali mize pa njene podrobnosti; obrazci (nova rezervacija, posadi) se odprejo v plošči. Pod 1000 px spodnji list.
+- Nova rezervacija: proste ure kot gumbi (polne prečrtane, preverjene z `availability`), mize kot čipi.
+- Naročila: čipi Aktivna / Prevzeta; na telefonu en seznam po uri, od 1000 px trije stolpci. Oznake gumbov ostanejo po Lukovem poteku (Predano kuhinji, Opravljeno, Prevzeto).
+- Odstopanja od dizajna: iskanje na Dan ostane (dizajn ga nima); v vrstici zamujene rezervacije po 30 min ostane "Ni prišel" (rdeča obroba); vir in telefon ostaneta na kartici naročila (PLAN-NAROCILA.md); temne teme dizajn nima, zato je ni. Ikone aplikacije (PNG v `assets/icons`) so še zelene.
