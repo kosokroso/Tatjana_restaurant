@@ -78,6 +78,9 @@ label.check{flex-direction:row;align-items:center;gap:var(--s2);font-size:var(--
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s3)}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s3)}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--s3)}
+/* polja v mreži poravnana spodaj: daljša oznaka v dveh vrsticah ne zamakne polja */
+:is(.grid2,.grid3,.grid4)>label{justify-content:flex-end}
+:is(.grid2,.grid3,.grid4)>label.check{justify-content:flex-start;align-self:end}
 .alert{background:var(--wsoft);color:var(--wn);border-radius:var(--r2);padding:var(--s3) var(--s4);font-weight:500;margin-bottom:var(--s3)}
 .alert.ok{background:var(--oksoft);color:var(--ok)}
 .empty{padding:var(--s6) var(--s4);text-align:center;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:var(--s3)}
@@ -285,9 +288,17 @@ details.done[open]>summary .tog::before{content:"Skrij"}
 .sfield input{padding-left:44px}
 .lrange{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:var(--s3);margin:var(--s3) 0}
 .narrow{max-width:760px}
+.settings,.menuwrap,.main>.savebar{max-width:980px}
+.settings table.simple{width:auto;max-width:100%;align-self:flex-start}
+.settings table.simple td:first-child{padding-left:0}
 
 /* naročila */
-.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4);align-items:start}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);align-items:start}
+.kanban .col>.sec{margin-top:0}
+.kanban .col{gap:var(--s3)}
+.ochips{display:none}
+@media (max-width:1279px){.kanban{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--s5)}}
+@media (max-width:699px){.kanban{grid-template-columns:1fr}.ochips{display:flex;position:sticky;top:var(--nh,0);z-index:20;background:var(--bg);padding:var(--s2) 0;margin-bottom:var(--s2)}.ochips .chip{flex:1;padding:0 var(--s2)}.kanban .col{scroll-margin-top:72px}}
 .col{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
 .olist{display:flex;flex-direction:column;gap:var(--s3);max-width:720px}
 .ocard{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r3);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s2);min-width:0}
@@ -391,7 +402,6 @@ table.simple th{font-size:var(--fs-xs);color:var(--mu);font-weight:500}
   .dwrap{display:block;margin-right:0;min-height:0}
   .dmain{padding-right:0}
   .aside{display:none}
-  .kanban{display:flex;flex-direction:column}
   .editor{grid-template-columns:1fr}
   .wideonly{display:none!important}
 }

@@ -1,7 +1,7 @@
 'use strict';
 /* Tatjana Miza · admin aplikacija (brez ogrodij) */
 
-const S = { me: null, view: 'pregled', date: today(), minute: null, day: null, sel: null, selTable: null, tab: 'list', pv: 'plan', doneOpen: false, tlDays: 1, tl: null, tlFresh: true, dq: '', notes: { res: [], ord: [] }, opend: {} };
+const S = { me: null, view: 'pregled', date: today(), minute: null, day: null, sel: null, selTable: null, tab: 'plan', pv: 'plan', doneOpen: false, tlDays: 1, tl: null, tlFresh: true, dq: '', notes: { res: [], ord: [] }, opend: {} };
 try { S.tlDays = [1, 3, 7].includes(+localStorage.getItem('tm_tl')) ? +localStorage.getItem('tm_tl') : 1; } catch { }
 try { S.pv = localStorage.getItem('tm_pv') === 'time' ? 'time' : 'plan'; } catch { }
 const $ = (s, el = document) => el.querySelector(s);
@@ -364,9 +364,9 @@ function host(title, body, foot = '', kind = 'detail') {
 /* ---------------- pregled dneva ---------------- */
 async function viewDay() {
   const m = shell(), isT = S.date === today();
-  if (!['list', 'plan', 'time'].includes(S.tab)) S.tab = 'list';
+  if (!['list', 'plan', 'time'].includes(S.tab)) S.tab = 'plan'; // privzeto tloris (Luka, 29. 11.)
   if (S.tab === 'time' && phoneW()) S.tab = 'plan';
-  try { S.mv = localStorage.getItem('tm_mv') === 'plan' ? 'plan' : 'grid'; } catch { S.mv = 'grid'; }
+  try { S.mv = localStorage.getItem('tm_mv') === 'grid' ? 'grid' : 'plan'; } catch { S.mv = 'plan'; }
   S.aside = null;
   const posadi = id => isT ? `<button class="btn mut" id="${id}">${ic('stol')}Posadi</button>` : '';
   const isci = id => `<button class="ib" id="${id}" aria-label="Išči rezervacijo" aria-expanded="false">${ic('isci')}</button>`;
@@ -377,14 +377,14 @@ async function viewDay() {
       ${isT ? '' : '<button class="btn sm" data-dtoday>Danes</button>'}
       <span class="grow wideonly"></span><span class="wideonly">${isci('dsearch2')}</span><span class="wideonly">${posadi('walkin2')}</span>
       <button class="btn primary fab mut" id="newres" aria-label="Nova rezervacija">${ic('plus')}<span class="fl">Nova rezervacija</span></button></div>
-    <div class="sub"><div class="seg" id="dtabs" role="tablist"><button data-tab="list">${ic('seznam')}Seznam</button><button data-tab="plan">${ic('mreza')}Mize</button><button data-tab="time" class="tlonly">${ic('ura')}Časovnica</button></div>
+    <div class="sub"><div class="seg" id="dtabs" role="tablist"><button data-tab="plan">${ic('mreza')}Mize</button><button data-tab="list">${ic('seznam')}Seznam</button><button data-tab="time" class="tlonly">${ic('ura')}Časovnica</button></div>
       <span class="narrowonly">${isci('dsearch')}</span><span class="narrowonly">${posadi('walkin')}</span></div></div>
     <div class="dsearch" id="dsbox" hidden><input id="dq" type="search" placeholder="Ime, telefon ali koda" autocomplete="off" enterkeyhint="search" aria-label="Iskanje"><button class="btn" id="dqx">Zapri</button></div>
     <div class="alert" id="stale" hidden></div>
     <div class="dwrap"><div class="dmain day" data-tab="${S.tab}">
       <section class="view" data-v="list" id="rlist" aria-label="Rezervacije dneva"></section>
-      <section class="view" data-v="plan" aria-label="Mize">${LEGEND}
-        <div class="mtools"><span class="grow"></span><span class="rseg" id="mvseg"><button data-mv="grid">Mreža</button><button data-mv="plan">Tloris</button></span></div>
+      <section class="view wide" data-v="plan" aria-label="Mize">${LEGEND}
+        <div class="mtools"><span class="grow"></span><span class="rseg" id="mvseg"><button data-mv="plan">Tloris</button><button data-mv="grid">Mreža</button></span></div>
         <div id="mgrid"></div>
         <div id="mplan"><div class="plan-wrap"><div id="plan"></div></div>
           <div class="slider"><input type="range" id="tslider" step="15" aria-label="Čas na tlorisu"><b id="tlabel"></b>${isT ? '<button class="btn sm" id="tnow" hidden>Zdaj</button>' : ''}</div></div></section>
@@ -928,7 +928,7 @@ async function viewList() {
   S.lf = S.lf || { from: today(), to: addDays(today(), 30), q: '', open: false };
   m.innerHTML = `${pageHead('Rezervacije', 'Prihodnji dnevi', `<button class="btn primary fab mut" id="newres" aria-label="Nova rezervacija">${ic('plus')}<span class="fl">Nova rezervacija</span></button>`)}
     <div class="narrow"><div class="sfield">${ic('isci')}<input id="lq" type="search" placeholder="Išči po imenu, telefonu ali kodi" value="${esc(S.lf.q)}" autocomplete="off" enterkeyhint="search" aria-label="Iskanje"></div>
-    <div class="chips" style="margin-top:var(--s3)"><button class="chip" id="lper" aria-expanded="${!!S.lf.open}"></button><button class="chip ${S.lf.src ? 'on' : ''}" id="lsrc" aria-pressed="${!!S.lf.src}">Prek Tatjane</button><button class="chip ${S.lf.big ? 'on' : ''}" id="lbig" aria-pressed="${!!S.lf.big}">Večje skupine</button></div>
+    <div class="chips" style="margin-top:var(--s3)"><button class="chip" id="lper" aria-expanded="${!!S.lf.open}"></button><button class="chip ${S.lf.big ? 'on' : ''}" id="lbig" aria-pressed="${!!S.lf.big}">Večje skupine</button></div>
     <div class="lrange" id="lrange" ${S.lf.open ? '' : 'hidden'}><label>Od<input type="date" id="lfrom" value="${S.lf.from}"></label><label>Do<input type="date" id="lto" value="${S.lf.to}"></label></div>
     <div id="ltbl"><p class="quiet">Nalagam …</p></div></div>`;
   const perLbl = () => { const def = S.lf.from === today() && S.lf.to === addDays(today(), 30); $('#lper').textContent = def ? 'Naslednjih 30 dni' : `${+S.lf.from.slice(8)}. ${+S.lf.from.slice(5, 7)}.–${+S.lf.to.slice(8)}. ${+S.lf.to.slice(5, 7)}.`; $('#lper').classList.toggle('on', !!S.lf.open || !def); };
@@ -938,7 +938,6 @@ async function viewList() {
     if (S.view !== 'rezervacije') return;
     // Strežnik išče po imenu, kodi in telefonu; tu še enkrat filtriramo, da se ime ujema tudi brez šumnikov (kovac = Kovač).
     let rs = S.lf.q ? j.reservations.filter(r => matchRes(r, S.lf.q)) : j.reservations;
-    if (S.lf.src) rs = rs.filter(r => r.source === 'tatjana');
     if (S.lf.big) rs = rs.filter(r => r.party_size >= 6);
     const byDay = new Map();
     rs.forEach(r => { const d = r.start_at.slice(0, 10); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(r); });
@@ -952,7 +951,7 @@ async function viewList() {
   const upd = debounce(() => { S.lf = { ...S.lf, from: $('#lfrom').value || today(), to: $('#lto').value || addDays(today(), 30), q: $('#lq').value.trim() }; perLbl(); load(); });
   ['#lfrom', '#lto', '#lq'].forEach(s => $(s).addEventListener('input', upd));
   $('#lper').onclick = () => { S.lf.open = !S.lf.open; $('#lrange').hidden = !S.lf.open; $('#lper').setAttribute('aria-expanded', S.lf.open); perLbl(); };
-  [['#lsrc', 'src'], ['#lbig', 'big']].forEach(([s, k]) => $(s).onclick = () => { S.lf[k] = !S.lf[k]; $(s).classList.toggle('on', S.lf[k]); $(s).setAttribute('aria-pressed', S.lf[k]); load(); });
+  [['#lbig', 'big']].forEach(([s, k]) => $(s).onclick = () => { S.lf[k] = !S.lf[k]; $(s).classList.toggle('on', S.lf[k]); $(s).setAttribute('aria-pressed', S.lf[k]); load(); });
   $('#newres').onclick = async () => { await ensureTables(); resModal({ date: today() }); };
   if (wide()) $('#lq').focus();
   await load();
@@ -1147,12 +1146,11 @@ function wireOrders(root, os, reload) {
 async function viewOrders() {
   const m = shell();
   S.odate = S.odate || today();
-  S.ofilter = S.ofilter || 'active';
   m.innerHTML = `<div class="hd" id="ohead"><div class="top"><button class="ib" data-dn="-1" aria-label="Prejšnji dan">${ic('levo')}</button>
       <div class="ttl"><h1 class="h1">Naročila za prevzem</h1><div class="sm mu">${dateTitleHTML(S.odate, 'dsub')}</div></div>
       <button class="ib" data-dn="1" aria-label="Naslednji dan">${ic('desno')}</button>${S.odate !== today() ? '<button class="btn sm" data-dtoday>Danes</button>' : ''}<span class="grow"></span>
       <button class="btn primary fab mut" id="neword" aria-label="Novo naročilo">${ic('plus')}<span class="fl">Novo naročilo</span></button></div></div>
-    <div class="chips" id="ochips"></div><div id="kb" style="margin-top:var(--s4)"></div>`;
+    <nav class="chips ochips" id="ochips" aria-label="Stanja naročil"></nav><div id="kb"></div>`;
   wireDateNav($('#ohead'), S.odate, d => { S.odate = d; viewOrders(); });
   $('#neword').onclick = orderModal;
   const seen = new Set(S.seenOrders || []);
@@ -1163,20 +1161,17 @@ async function viewOrders() {
     const os = j.orders.map(o => S.opend[o.id] ? { ...o, status: S.opend[o.id].status } : o);
     const fresh = os.filter(o => S.seenOrders && !seen.has(o.id)).map(o => o.id);
     os.forEach(o => seen.add(o.id)); S.seenOrders = [...seen];
-    const act = os.filter(o => !['picked_up', 'cancelled'].includes(o.status)), done = os.filter(o => o.status === 'picked_up'), canc = os.filter(o => o.status === 'cancelled');
-    if (S.ofilter === 'cancelled' && !canc.length) S.ofilter = 'active';
-    $('#ochips').innerHTML = `<button class="chip ${S.ofilter === 'active' ? 'on' : ''}" data-f="active">Aktivna · ${act.length}</button><button class="chip ${S.ofilter === 'done' ? 'on' : ''}" data-f="done">Prevzeta · ${done.length}</button>${canc.length ? `<button class="chip ${S.ofilter === 'cancelled' ? 'on' : ''}" data-f="cancelled">Preklicana · ${canc.length}</button>` : ''}`;
-    $$('#ochips [data-f]').forEach(b => b.onclick = () => { S.ofilter = b.dataset.f; load(); });
+    const by = k => os.filter(o => o.status === k).sort((a, b) => a.pickup_at.localeCompare(b.pickup_at));
+    // Vsa stanja hkrati: na računalniku štirje stolpci, na tablici 2 × 2, na telefonu razdelki
+    // z vrstico števcev na vrhu (tap skoči na razdelek).
+    const COLS = [['new', 'Nova'], ['preparing', 'V pripravi'], ['ready', 'Opravljeno · čaka na prevzem'], ['picked_up', 'Prevzeto']];
+    const canc = by('cancelled');
+    $('#ochips').innerHTML = COLS.map(([k, l]) => `<a class="chip ${k === 'new' && by(k).length ? 'on' : ''}" href="#o-${k}" data-jump="${k}">${l.split(' · ')[0]} · ${by(k).length}</a>`).join('');
+    $$('#ochips [data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); $('#o-' + a.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     const card = o => ocardHTML(o, now, past, fresh.includes(o.id));
-    let h;
-    if (S.ofilter === 'active') {
-      if (!act.length) h = `<div class="empty"><p>${S.odate === today() ? 'Ni odprtih naročil.' : 'Ta dan ni odprtih naročil.'}</p><button class="btn primary mut" id="neword2">Novo naročilo</button></div>`;
-      else if (wide()) h = `<div class="kanban">${[['new', 'Novo'], ['preparing', 'V pripravi'], ['ready', 'Opravljeno · čaka na prevzem']].map(([k, l]) => { const l2 = act.filter(o => o.status === k); return `<section class="col"><div class="lbl">${l} · ${l2.length}</div>${l2.map(card).join('') || '<p class="quiet">Prazno.</p>'}</section>`; }).join('')}</div>`;
-      else h = `<div class="olist">${[...act].sort((a, b) => a.pickup_at.localeCompare(b.pickup_at)).map(card).join('')}</div>`;
-    } else {
-      const l = S.ofilter === 'done' ? done : canc;
-      h = l.length ? `<div class="olist">${l.map(card).join('')}</div>` : '<div class="empty"><p>Še ni prevzetih naročil.</p></div>';
-    }
+    let h = os.length ? `<div class="kanban">${COLS.map(([k, l]) => { const l2 = by(k); return `<section class="col" id="o-${k}"><div class="sec"><span class="lbl">${l}</span><span class="count">${l2.length}</span></div>${l2.map(card).join('') || '<p class="quiet">Prazno.</p>'}</section>`; }).join('')}</div>`
+      : `<div class="empty"><p>${S.odate === today() ? 'Danes še ni naročil za prevzem.' : 'Ta dan ni naročil za prevzem.'}</p><button class="btn primary mut" id="neword2">Novo naročilo</button></div>`;
+    if (canc.length) h += `<details class="done"><summary class="sec"><span class="lbl">Preklicano</span><span class="count">${canc.length}</span><span class="tog"></span></summary><div class="olist">${canc.map(card).join('')}</div></details>`;
     $('#kb').innerHTML = h;
     $('#neword2')?.addEventListener('click', orderModal);
     wireOrders($('#kb'), os, load);
