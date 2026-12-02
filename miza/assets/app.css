@@ -8,6 +8,8 @@
   --ac:#8B4A24; --onac:#FFFFFF; --ink:#8B4A24; --onink:#FFFFFF;
   --wn:#B3171D; --onwn:#FFFFFF; --wsoft:#F8DAD5; --asoft:#F2DFC6;
   --ok:#2E6B3F; --oksoft:#DCEBDD;
+  /* stanja miz: rezervirano modra, kmalu jantarna, gostje rjava (zamuda: --wn, --wsoft) */
+  --tres:#CFE2EF; --tresb:#2F6288; --tsoon:#FBDD8F; --tsoonb:#7A5200; --tocc:#D9B48C; --toccb:#8B4A24;
   --hd:#FFFCF7; --hdsf:#F2DFC6; --hdtx:#2A1C13; --hdmu:#66503E; --hdln:#E4D4C0;
   --scrim:rgba(42,28,19,.45);
   --fd:'Roboto Condensed','Arial Narrow',sans-serif; --fb:'Roboto',system-ui,sans-serif;
@@ -211,18 +213,19 @@ details.done[open]>summary .tog::before{content:"Skrij"}
 .legend{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s4);font-size:var(--fs-sm);margin:var(--s2) 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .lgd{display:inline-block;width:22px;height:16px;border-radius:3px;background:var(--sf);border:2px solid var(--bd)}
-.lgd.res{border:4px double var(--bd)} .lgd.soon{border:2px dashed var(--tx)} .lgd.occ{background:var(--asoft);border-color:var(--asoft)}
-.lgd.late{border:3px solid var(--wn)} .lgd.na{border:2px dotted var(--bd);background:transparent}
+.lgd.res{border:4px double var(--tresb);background:var(--tres)} .lgd.soon{border:2px dashed var(--tsoonb);background:var(--tsoon)} .lgd.occ{background:var(--tocc);border-color:var(--toccb)}
+.lgd.late{border:3px solid var(--wn);background:var(--wsoft)} .lgd.na{border:2px dotted var(--bd);background:transparent}
 .zone{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s3)}
 .mt{color:var(--tx);font:inherit;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--sf);border:2px solid var(--bd);border-radius:var(--r2);min-height:76px;padding:var(--s2);text-align:center}
 .mt .no{font:700 var(--fs-xl)/1 var(--fd)}
 .mt .st{font-size:var(--fs-sm);color:var(--mu)}
 .mt .cap{font-size:var(--fs-xs);color:var(--mu)}
-.mt.res{border:4px double var(--bd)}
-.mt.soon{border:2px dashed var(--tx)}
-.mt.occ{background:var(--asoft);border-color:var(--asoft)}
-.mt.late{border:3px solid var(--wn)}
-.mt.late .st{color:var(--wn);font-weight:500}
+.mt.res{border:4px double var(--tresb);background:var(--tres)}
+.mt.soon{border:2px dashed var(--tsoonb);background:var(--tsoon)}
+.mt.occ{background:var(--tocc);border-color:var(--toccb)}
+.mt.late{border:3px solid var(--wn);background:var(--wsoft)}
+.mt:is(.res,.soon,.occ,.late) :is(.st,.cap){color:var(--tx)}
+.mt.late .st.st{color:var(--wn);font-weight:500}
 .mt.na{border:2px dotted var(--bd);background:transparent;color:var(--mu)}
 .mt.pick,.mt.sel{outline:3px solid var(--ac);outline-offset:2px}
 .mt:disabled{opacity:.5;cursor:not-allowed}
@@ -237,11 +240,12 @@ details.done[open]>summary .tog::before{content:"Skrij"}
 .tbl b{font:700 18px/1 var(--fd)}
 .tbl .sub{display:block;flex:none;padding:0;font-size:12px;line-height:1.1;color:var(--mu);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tbl.sel{outline:3px solid var(--ac);outline-offset:2px}
-.tbl.res,.tbl.later{border:4px double var(--bd)}
-.tbl.soon{border:2px dashed var(--tx)}
-.tbl.seated{background:var(--asoft);border-color:var(--asoft)}
-.tbl.late{border:3px solid var(--wn)}
-.tbl.late .sub{color:var(--wn);font-weight:500}
+.tbl.res,.tbl.later{border:4px double var(--tresb);background:var(--tres)}
+.tbl.soon{border:2px dashed var(--tsoonb);background:var(--tsoon)}
+.tbl.seated{background:var(--tocc);border-color:var(--toccb)}
+.tbl.late{border:3px solid var(--wn);background:var(--wsoft)}
+.tbl:is(.res,.later,.soon,.seated) .sub{color:var(--tx)}
+.tbl.late .sub.sub{color:var(--wn);font-weight:500}
 .tbl.off{border:2px dotted var(--bd);background:transparent;color:var(--mu)}
 .slider{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) 0 0}
 .slider input[type=range]{flex:1;height:28px}
