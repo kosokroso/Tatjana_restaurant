@@ -229,13 +229,13 @@ details.done[open]>summary .tog::before{content:"Skrij"}
 .mtools{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-top:var(--s2)}
 
 /* tloris (prostorski pogled, iz urejevalnika) */
-.plan-wrap{overflow:hidden;margin-top:var(--s3)}
+.plan-wrap{overflow-x:auto;margin-top:var(--s3)}
 .plan-fit{position:relative;overflow:hidden}
 .plan{position:relative;transform-origin:0 0;border:1px solid var(--ln);border-radius:var(--r2);background:linear-gradient(var(--ln) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--ln) 1px,transparent 1px) 0 0/40px 40px,var(--sf)}
 .tbl{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px;background:var(--sf);border:2px solid var(--bd);border-radius:var(--r2);cursor:pointer;user-select:none;text-align:center;line-height:1.15;color:var(--tx)}
 .tbl.round{border-radius:50%}
-.tbl b{font:700 18px var(--fd)}
-.tbl .sub{font-size:12px;color:var(--mu);max-width:94%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tbl b{font:700 18px/1 var(--fd)}
+.tbl .sub{display:block;flex:none;padding:0;font-size:12px;line-height:1.1;color:var(--mu);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tbl.sel{outline:3px solid var(--ac);outline-offset:2px}
 .tbl.res,.tbl.later{border:4px double var(--bd)}
 .tbl.soon{border:2px dashed var(--tx)}
@@ -449,7 +449,7 @@ table.simple th{font-size:var(--fs-xs);color:var(--mu);font-weight:500}
   .top .h1{font-size:var(--fs-xl);white-space:normal}
   .sub .seg{flex:1}
   .zone{grid-template-columns:repeat(2,1fr)}
-  .mtools .rseg,.mtools .tlsw{display:none}
+  .mtools .tlsw{display:none}
   .mdesc{display:none}
   .lrange{grid-template-columns:1fr 1fr}
   .settings tr[data-kind]{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--ln)}
@@ -463,6 +463,9 @@ table.simple th{font-size:var(--fs-xs);color:var(--mu);font-weight:500}
   .settings #spd input:not([type]){min-width:90px}
   .frow{flex-wrap:wrap}
 }
+
+/* telefon: samo mreža miz, brez preklopa na tloris */
+@media (max-width:519px){.mtools .rseg{display:none}}
 
 @media (prefers-reduced-motion:reduce){.ocard.fresh{animation:none}.switch::after{transition:none}}
 

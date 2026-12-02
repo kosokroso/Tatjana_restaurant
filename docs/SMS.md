@@ -1,6 +1,6 @@
 # SMS gostom
 
-Stanje 29. 11. 2026. Koda je pripravljena in lokalno preizkušena s ponarejenim DIDWW strežnikom. Pravi SMS še ni bil poslan: čaka na DIDWW trunk in odobritev imena pošiljatelja (Slovenija je podprta samo z imenom, ne s številko).
+Stanje 1. 12. 2026. Koda je deployana. DIDWW: SMS trunk "Tatjana Miza SMS" (HTTP OUT, dovoljen IP 212.44.102.96) je ustvarjen, ime pošiljatelja `PriTatjani` (verifikacija "Pri Tatjani EU", HQV-862588, identiteta Nejc Perkon s.p., skupina 1 s Slovenijo) je oddano in povezano s trunkom, odobritev čaka (DIDWW ocena do 5 delovnih dni). Pravi SMS še ni bil poslan.
 
 ## Kaj gost prejme
 
@@ -51,7 +51,7 @@ Osebje vidi stanje v podrobnostih rezervacije (vrstica SMS) in v Nastavitve > SM
 ### 1. Kaj DIDWW omogoča (preverjeno v konzoli 29. 11. 2026)
 - Slovenske DIDWW številke (+386 5 777 41xx) **nimajo SMS** (ikoni SMS pri številkah sta sivi). Pošiljanje iz njih ne gre.
 - **Pošiljanje iz številke (Long-code)** podpira samo prejemnike v Avstraliji, na Poljskem, v Portoriku, na Švedskem, Tajskem in v ZDA. **Slovenije ni**, zato tudi ena tuja (angleška, italijanska) številka za SMS slovenskim gostom ne pride v poštev.
-- **Ime pošiljatelja (Alphanumeric)** podpira 29 držav v eni skupini, med njimi **Slovenijo**, Italijo, Avstrijo, Hrvaško, Nemčijo, Združeno kraljestvo, Francijo. Ni podprto: Španija, Belgija, ZDA (gost s takšno številko SMS ne dobi; stanje "Napaka").
+- **Ime pošiljatelja (Alphanumeric)**: skupina 1 (27 držav, med njimi **Slovenija**, Avstrija, Hrvaška, Nemčija, Združeno kraljestvo, Francija), skupina 2 Češka, skupina 3 **Italija**. Italija zahteva identiteto z "Country of Incorporation" Italija, zato je za nas ni mogoče oddati: gostje z italijansko številko SMS ne dobijo (stanje "Napaka"), dokler ne najdemo druge poti (npr. tip "Carrier"). Ni podprto tudi: Španija, Belgija, ZDA.
 - Ime: 2 do 11 znakov, samo a-z, A-Z, 0-9 (brez presledkov). Odobritev do 24 ur. Mesečnina 0 $, nastavitev 0 $, plača se na sporočilo (cenik "Download Pricelist" v obrazcu).
 - Pogoj: poslovna identiteta (ime podjetja, davčna številka, zastopnik z imenom, telefonom in e-pošto, spletna stran) in izpolnjen obrazec "DIDWW A2P Campaign".
 - Pošiljanje z imenom je enosmerno: gost ne more odgovoriti, zato je v sporočilu telefon restavracije.

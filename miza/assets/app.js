@@ -260,7 +260,7 @@ function shell() {
     $('#morebtn').onclick = e => { e.stopPropagation(); $('#more').hidden = !$('#more').hidden; };
     document.addEventListener('click', e => { const m = $('#more'); if (m && !m.hidden && !e.target.closest('#more')) m.hidden = true; });
     document.addEventListener('keydown', e => { const m = $('#more'); if (e.key === 'Escape' && m) m.hidden = true; });
-    window.addEventListener('resize', debounce(() => { if (S.view === 'pregled' && S.day && $('#plan')) drawPlan(); }, 150));
+    window.addEventListener('resize', debounce(() => { if (S.view === 'pregled' && S.day && $('#plan')) { syncTabs(); drawPlan(); } }, 150));
   }
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === S.view));
   $('#morebtn')?.classList.toggle('on', !NAV.find(n => n[0] === S.view)[3]);
@@ -323,6 +323,7 @@ function tableHTML(t, extra = '', sub = '') {
 }
 const wide = () => matchMedia('(min-width:1000px)').matches;
 const phoneW = () => matchMedia('(max-width:699px)').matches;
+const noPlan = () => matchMedia('(max-width:519px)').matches; // tloris tudi na tablici pokončno (600 px), na telefonu samo mreža
 /* slovenska dvojina: 1 rezervacija, 2 rezervaciji, 3 rezervacije, 5 rezervacij */
 function pl(n, [one, two, few, many]) { const k = n % 100; return `${n} ${k === 1 ? one : k === 2 ? two : k === 3 || k === 4 ? few : many}`; }
 const plRez = n => pl(n, ['rezervacija', 'rezervaciji', 'rezervacije', 'rezervacij']);
@@ -421,7 +422,7 @@ function syncTabs() {
   const d = $('.day'); if (!d) return;
   d.setAttribute('data-tab', S.tab);
   $$('#dtabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === S.tab); b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
-  const mv = phoneW() ? 'grid' : S.mv;
+  const mv = noPlan() ? 'grid' : S.mv;
   $$('#mvseg button').forEach(b => b.classList.toggle('on', b.dataset.mv === mv));
   if ($('#mgrid')) { $('#mgrid').hidden = mv !== 'grid'; $('#mplan').hidden = mv !== 'plan'; }
 }
@@ -513,14 +514,15 @@ function drawPlan() {
     return `<button class="mt ${s.cls} ${on ? 'sel' : ''}" data-tid="${t.id}" aria-label="Miza ${esc(t.name)}, ${esc(s.st)}"><span class="no">${esc(t.name)}</span><span class="st">${esc(s.st)}</span><span class="cap">${t.min_seats}–${t.max_seats} os.</span></button>`;
   }).join('')}</div>`).join('') + (zs.length ? '' : '');
   $$('#mgrid [data-tid]').forEach(el => el.onclick = () => tableTap(el.dataset.tid));
-  // tloris (prostorska postavitev iz urejevalnika), od 700 px
-  if (S.mv !== 'plan' || phoneW()) return;
+  // tloris (prostorska postavitev iz urejevalnika), od 520 px; pomanjša se postavitev, ne besedilo in robovi
+  if (S.mv !== 'plan' || noPlan()) return;
   const [w, h] = planSize(tables);
   $('#tlabel').textContent = fromMin(S.minute);
   const avail = $('#plan').clientWidth, s = avail > 0 ? Math.max(.5, Math.min(1, avail / w)) : 1;
-  $('#plan').innerHTML = `<div class="plan-fit" style="width:${Math.round(w * s)}px;height:${Math.round(h * s)}px"><div class="plan" style="width:${w}px;height:${h}px;transform:scale(${s})">${tables.map(t => {
+  $('#plan').innerHTML = `<div class="plan-fit" style="width:${Math.round(w * s)}px;height:${Math.round(h * s)}px"><div class="plan" style="width:${Math.round(w * s)}px;height:${Math.round(h * s)}px">${tables.map(t => {
     const st = tableState(t, S.minute);
-    return tableHTML(t, st.cls + (sel.includes(+t.id) || selT === +t.id ? ' sel' : ''), st.sub);
+    const tw = Math.max(44, t.w * s), th = Math.max(44, t.h * s);
+    return tableHTML({ ...t, x: t.x * s, y: t.y * s, w: tw, h: th }, st.cls + (sel.includes(+t.id) || selT === +t.id ? ' sel' : ''), tw < 90 ? (st.late > 10 ? `+${st.late} min` : tileState(t, S.minute).st) : st.sub); // majhna miza: samo ura, zamuda ali stanje
   }).join('')}</div></div>`;
   $$('#plan [data-tid]').forEach(el => el.onclick = () => tableTap(el.dataset.tid));
 }
